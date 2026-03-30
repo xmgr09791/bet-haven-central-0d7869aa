@@ -7,7 +7,7 @@ import { Loader2, X, Maximize2, Minimize2, RotateCcw, WifiOff } from "lucide-rea
 const GamePlayer = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { currentUser, isLoggedIn, loading: authLoading } = useAuth();
+  const { currentUser, authUser, isLoggedIn, loading: authLoading } = useAuth();
   const [gameUrl, setGameUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,6 +19,10 @@ const GamePlayer = () => {
   useEffect(() => {
     // Wait for auth to finish loading
     if (authLoading) return;
+
+    // Auth finished but profile may still be loading (setTimeout in AuthContext)
+    // If authUser exists but currentUser is null, wait for profile to populate
+    if (authUser && !currentUser) return;
 
     if (!isLoggedIn || !currentUser || !gameId) {
       setError(!gameId ? "Invalid game" : "Login required to play games");
@@ -44,7 +48,7 @@ const GamePlayer = () => {
     };
 
     launchGame();
-  }, [gameId, currentUser, isLoggedIn, authLoading]);
+  }, [gameId, currentUser, authUser, isLoggedIn, authLoading]);
 
   const handleClose = () => {
     navigate("/casino");
