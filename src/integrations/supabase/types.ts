@@ -96,6 +96,33 @@ export type Database = {
           },
         ]
       }
+      blocked_games: {
+        Row: {
+          created_at: string | null
+          game_name: string | null
+          game_uid: string
+          id: string
+          provider_name: string | null
+          reason: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          game_name?: string | null
+          game_uid: string
+          id?: string
+          provider_name?: string | null
+          reason?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          game_name?: string | null
+          game_uid?: string
+          id?: string
+          provider_name?: string | null
+          reason?: string | null
+        }
+        Relationships: []
+      }
       commissions: {
         Row: {
           amount: number
