@@ -62,3 +62,34 @@ export function useThrvexGames(provider: string | null) {
 
   return { games, loading };
 }
+
+export function useThrvexMultiGames(providers: string[]) {
+  const [gamesByProvider, setGamesByProvider] = useState<Record<string, ThrvexGame[]>>({});
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (providers.length === 0) {
+      setGamesByProvider({});
+      return;
+    }
+
+    const load = async () => {
+      setLoading(true);
+      try {
+        const projId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+        const resp = await globalThis.fetch(
+          `https://${projId}.supabase.co/functions/v1/thrvex-games?action=multi_games&providers=${encodeURIComponent(providers.join(","))}`
+        );
+        const json = await resp.json();
+        setGamesByProvider(json.data || {});
+      } catch (e) {
+        console.error("Failed to fetch multi games:", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [providers.join(",")]);
+
+  return { gamesByProvider, loading };
+}
