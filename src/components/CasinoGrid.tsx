@@ -1,37 +1,80 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { ALL_GAMES } from "@/data/casinoGames";
+import { useState, useEffect } from "react";
+import { Loader2 } from "lucide-react";
+import type { ThrvexGame } from "@/hooks/useThrvexGames";
 
-const homepageGames = ALL_GAMES.slice(0, 16);
+const FEATURED_PROVIDERS = ["Spribe", "JILIGaming", "PGSoft", "CQ9"];
 
 export function CasinoGrid() {
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
   const { toast } = useToast();
+  const [games, setGames] = useState<ThrvexGame[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleGameLaunch = (game: typeof homepageGames[0]) => {
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const projId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+        const allGames: ThrvexGame[] = [];
+        
+        // Fetch games from featured providers in parallel
+        const results = await Promise.allSettled(
+          FEATURED_PROVIDERS.map(async (prov) => {
+            const resp = await globalThis.fetch(
+              `https://${projId}.supabase.co/functions/v1/thrvex-games?action=games&provider=${encodeURIComponent(prov)}`
+            );
+            const json = await resp.json();
+            return (json.data || []).slice(0, 4) as ThrvexGame[];
+          })
+        );
+        
+        results.forEach((r) => {
+          if (r.status === "fulfilled") allGames.push(...r.value);
+        });
+        
+        setGames(allGames);
+      } catch (e) {
+        console.error("Failed to fetch featured games:", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, []);
+
+  const handleGameLaunch = (game: ThrvexGame) => {
     if (!isLoggedIn) {
       toast({ title: "Login Required", description: "Please login to play games", variant: "destructive" });
       return;
     }
-    navigate(`/play?id=${encodeURIComponent(game.gameId)}&name=${encodeURIComponent(game.name)}`);
+    navigate(`/play?id=${encodeURIComponent(game.game_uid)}&name=${encodeURIComponent(game.game_name)}`);
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="h-5 w-5 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-0.5">
-      {homepageGames.map((game) => (
+      {games.map((game) => (
         <button
-          key={game.gameId}
+          key={game.game_uid}
           onClick={() => handleGameLaunch(game)}
           className="group relative overflow-hidden aspect-[4/3] bg-card hover:opacity-90 transition-opacity"
         >
-          <img
-            src={game.img}
-            alt={game.name}
-            className="h-full w-full object-cover"
-            loading="lazy"
-          />
+          <div className="h-full w-full flex items-center justify-center bg-muted/20">
+            <span className="text-xl">🎮</span>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 bg-background/80 px-1 py-0.5">
+            <p className="text-[8px] font-semibold text-foreground truncate">{game.game_name}</p>
+          </div>
           <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/40 transition-colors flex items-center justify-center">
             <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded bg-primary px-2 py-1 text-[9px] sm:text-[10px] font-bold text-primary-foreground">PLAY</span>
           </div>
