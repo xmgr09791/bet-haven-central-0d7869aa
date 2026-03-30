@@ -7,6 +7,22 @@ import type { ThrvexGame } from "@/hooks/useThrvexGames";
 
 const FEATURED_PROVIDERS = ["Spribe", "JILIGaming", "PGSoft", "CQ9"];
 
+const PROVIDER_COLORS: Record<string, [string, string]> = {
+  Spribe: ["#e74c3c", "#c0392b"],
+  JILIGaming: ["#f39c12", "#e67e22"],
+  PGSoft: ["#8e44ad", "#6c3483"],
+  CQ9: ["#2980b9", "#1a5276"],
+};
+
+function getGameGradient(provider: string): string {
+  const colors = PROVIDER_COLORS[provider] || ["#2c3e50", "#1a252f"];
+  return `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
+}
+
+function getInitials(name: string): string {
+  return name.split(/[\s-]+/).map(w => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+}
+
 export function CasinoGrid() {
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
