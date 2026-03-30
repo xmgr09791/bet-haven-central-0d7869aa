@@ -5,6 +5,18 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+async function getBlockedGameUids(): Promise<Set<string>> {
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+    const { data } = await supabase.from("blocked_games").select("game_uid");
+    return new Set((data || []).map((d: any) => d.game_uid));
+  } catch {
+    return new Set();
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -14,7 +26,7 @@ Deno.serve(async (req: Request) => {
     const url = new URL(req.url);
     const action = url.searchParams.get("action") || "providers";
     const provider = url.searchParams.get("provider") || "";
-    const providers = url.searchParams.get("providers") || ""; // comma-separated
+    const providers = url.searchParams.get("providers") || "";
 
     const apiBase = "https://api.thrvex.site/thrvexapi/api.php";
 
@@ -31,6 +43,9 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // Get blocked games list
+    const blockedUids = await getBlockedGameUids();
+
     if (action === "games") {
       if (!provider) {
         return new Response(
@@ -40,13 +55,14 @@ Deno.serve(async (req: Request) => {
       }
       const resp = await fetch(`${apiBase}?action=games&provider=${encodeURIComponent(provider)}`);
       const data = await resp.json();
+      // Filter out blocked games
+      const games = (data.data || []).filter((g: any) => !blockedUids.has(g.game_uid));
       return new Response(
-        JSON.stringify(data),
+        JSON.stringify({ ...data, data: games }),
         { headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=1800" } }
       );
     }
 
-    // Fetch games from multiple providers at once
     if (action === "multi_games") {
       if (!providers) {
         return new Response(
@@ -60,7 +76,7 @@ Deno.serve(async (req: Request) => {
         provList.map(async (prov) => {
           const resp = await fetch(`${apiBase}?action=games&provider=${encodeURIComponent(prov)}`);
           const data = await resp.json();
-          return { provider: prov, games: data.data || [] };
+          return { provider: prov, games: (data.data || []).filter((g: any) => !blockedUids.has(g.game_uid)) };
         })
       );
 

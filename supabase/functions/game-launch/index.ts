@@ -15,7 +15,6 @@ Deno.serve(async (req: Request) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get THRVEX agent credentials from secrets
     const agentId = Deno.env.get("THRVEX_AGENT_ID") || "";
     const agentKey = Deno.env.get("THRVEX_AGENT_KEY") || "";
 
@@ -35,7 +34,20 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Get optional overrides from site_settings
+    // Check if game is blocked
+    const { data: blocked } = await supabase
+      .from("blocked_games")
+      .select("game_uid")
+      .eq("game_uid", gameid)
+      .maybeSingle();
+
+    if (blocked) {
+      return new Response(
+        JSON.stringify({ error: "This game is currently unavailable." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const { data: settings } = await supabase
       .from("site_settings")
       .select("key, value")
@@ -45,7 +57,6 @@ Deno.serve(async (req: Request) => {
     const serverUrl = settingsMap.get("thrvex_server_url") || "https://live.thrvex.site/v9095/beta";
     const currency = settingsMap.get("api_currency") || "INR";
 
-    // Callback URL is this project's game-callback edge function
     const callbackUrl = `${supabaseUrl}/functions/v1/game-callback`;
 
     const params = new URLSearchParams({
@@ -58,6 +69,30 @@ Deno.serve(async (req: Request) => {
     });
 
     const launchUrl = `${serverUrl}?${params.toString()}`;
+
+    // Validate: fetch the URL server-side and check for errors
+    try {
+      const testResp = await fetch(launchUrl, { redirect: "follow" });
+      const body = await testResp.text();
+      
+      const errorPatterns = ["GAME NOT FOUND", "game not found", "Game Not Found", "invalid game", "Invalid Game"];
+      const isGameError = errorPatterns.some(p => body.includes(p));
+
+      if (isGameError || testResp.status === 404) {
+        // Auto-block this game
+        await supabase.from("blocked_games").upsert({
+          game_uid: gameid,
+          reason: "GAME NOT FOUND",
+        }, { onConflict: "game_uid" }).select();
+
+        return new Response(
+          JSON.stringify({ error: "This game is not available." }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    } catch {
+      // If validation fetch fails, still return the URL (don't block)
+    }
 
     return new Response(
       JSON.stringify({ url: launchUrl }),
