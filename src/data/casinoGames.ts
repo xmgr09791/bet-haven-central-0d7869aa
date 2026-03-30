@@ -285,26 +285,24 @@ export const ALL_GAMES: CasinoGame[] = [
   { name: "Trade88 GOLD", img: `${THRVEX_MAC88}/trade88-gold.png`, category: "instant", provider: "MAC88", gameId: "Trade88 GOLD" },
 
   // ══════════════════════════════════════════════
-  // Spribe - Crash & Instant Games
+  // Spribe - Crash & Instant Games (from THRVEX)
   // ══════════════════════════════════════════════
-  { name: "Aviator", img: `${CDN}/800_20250210113151122.png`, category: "crash", isHot: true, provider: "Spribe", gameId: "800" },
-  { name: "Aviator 1Min", img: `${CDN}/102_20250210111705541.png`, category: "crash", provider: "Spribe", gameId: "102" },
-  { name: "Aviator X", img: `${CDN}/105_20250210113618898.png`, category: "crash", isNew: true, provider: "Spribe", gameId: "105" },
-  { name: "Aviator Pro", img: `${CDN}/103_20250210111953841.png`, category: "crash", provider: "Spribe", gameId: "103" },
-  { name: "Aviator Classic", img: `${CDN}/100.png`, category: "crash", provider: "Spribe", gameId: "100" },
-  { name: "Aviator Lite", img: `${CDN}/101_20250210111652965.png`, category: "crash", provider: "Spribe", gameId: "101" },
-  { name: "Aviator Gold", img: `${CDN}/106.png`, category: "crash", provider: "Spribe", gameId: "106" },
-  { name: "Aviator Max", img: `${CDN}/107.png`, category: "crash", isNew: true, provider: "Spribe", gameId: "107" },
-  { name: "Aviator Turbo", img: `${CDN}/104_20250210111939890.png`, category: "crash", provider: "Spribe", gameId: "104" },
-  { name: "Mines", img: "/images/casino/32cards.webp", category: "instant", isHot: true, provider: "Spribe", gameId: "mines" },
-  { name: "Plinko", img: "/images/casino/high-low.webp", category: "instant", isNew: true, provider: "Spribe", gameId: "plinko" },
-  { name: "Dice", img: "/images/casino/sicbo.webp", category: "instant", provider: "Spribe", gameId: "dice" },
-  { name: "Goal", img: "/images/casino/super-over.webp", category: "instant", provider: "Spribe", gameId: "goal" },
-  { name: "Hilo", img: "/images/casino/high-low.webp", category: "instant", provider: "Spribe", gameId: "spribe_hilo" },
-  { name: "Keno", img: "/images/casino/sicbo.webp", category: "instant", provider: "Spribe", gameId: "spribe_keno" },
-  { name: "Mini Roulette", img: "/images/casino/roulette.webp", category: "table", provider: "Spribe", gameId: "spribe_mini_roulette" },
-  { name: "Hotline", img: "/images/casino/lucky7.webp", category: "instant", provider: "Spribe", gameId: "spribe_hotline" },
-  { name: "Turbo Dice", img: "/images/casino/sicbo.webp", category: "instant", provider: "Spribe", gameId: "spribe_turbo_dice" },
+  { name: "Aviator", img: `${THRVEX_SPRIBE}/aviator.png`, category: "crash", isHot: true, provider: "Spribe", gameId: "Aviator" },
+  { name: "Balloon", img: `${THRVEX_SPRIBE}/balloon.png`, category: "crash", provider: "Spribe", gameId: "Balloon" },
+  { name: "Crystal Fall", img: `${THRVEX_SPRIBE}/crystal-fall.png`, category: "instant", isNew: true, provider: "Spribe", gameId: "Crystal Fall" },
+  { name: "Dice", img: `${THRVEX_SPRIBE}/dice.png`, category: "instant", provider: "Spribe", gameId: "Dice" },
+  { name: "Gates of Egypt", img: `${THRVEX_SPRIBE}/gates-of-egypt.png`, category: "slots", provider: "Spribe", gameId: "Gates of Egypt" },
+  { name: "Goal", img: `${THRVEX_SPRIBE}/goal.png`, category: "instant", provider: "Spribe", gameId: "Goal" },
+  { name: "Hi Lo", img: `${THRVEX_SPRIBE}/hi-lo.png`, category: "instant", provider: "Spribe", gameId: "Hi Lo" },
+  { name: "Hotline", img: `${THRVEX_SPRIBE}/hotline.png`, category: "instant", provider: "Spribe", gameId: "Hotline" },
+  { name: "Keno", img: `${THRVEX_SPRIBE}/keno.png`, category: "instant", provider: "Spribe", gameId: "Keno" },
+  { name: "Keno 80", img: `${THRVEX_SPRIBE}/keno-80.png`, category: "instant", isNew: true, provider: "Spribe", gameId: "Keno 80" },
+  { name: "Mines", img: `${THRVEX_SPRIBE}/mines.png`, category: "instant", isHot: true, provider: "Spribe", gameId: "Mines" },
+  { name: "Mini Roulette", img: `${THRVEX_SPRIBE}/mini-roulette.png`, category: "table", provider: "Spribe", gameId: "Mini Roulette" },
+  { name: "Neo Vegas", img: `${THRVEX_SPRIBE}/neo-vegas.png`, category: "slots", isNew: true, provider: "Spribe", gameId: "Neo Vegas" },
+  { name: "Pilot Chicken", img: `${THRVEX_SPRIBE}/pilot-chicken.png`, category: "crash", provider: "Spribe", gameId: "Pilot Chicken" },
+  { name: "Plinko", img: `${THRVEX_SPRIBE}/plinko.png`, category: "instant", isHot: true, provider: "Spribe", gameId: "Plinko" },
+  { name: "Trader", img: `${THRVEX_SPRIBE}/trader.png`, category: "instant", provider: "Spribe", gameId: "Trader" },
 
   // ══════════════════════════════════════════════
   // JDB - Card, Slots, Fishing & Arcade
