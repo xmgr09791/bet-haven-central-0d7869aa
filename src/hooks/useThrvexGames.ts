@@ -1,5 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState, useEffect } from "react";
 
 export interface ThrvexGame {
   id: string;
@@ -42,12 +41,12 @@ export function useThrvexGames(provider: string | null) {
       setGames([]);
       return;
     }
-    
-    const fetchGames = async () => {
+
+    const load = async () => {
       setLoading(true);
       try {
         const projId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-        const resp = await fetch(
+        const resp = await globalThis.fetch(
           `https://${projId}.supabase.co/functions/v1/thrvex-games?action=games&provider=${encodeURIComponent(provider)}`
         );
         const json = await resp.json();
@@ -58,7 +57,7 @@ export function useThrvexGames(provider: string | null) {
         setLoading(false);
       }
     };
-    fetchGames();
+    load();
   }, [provider]);
 
   return { games, loading };
