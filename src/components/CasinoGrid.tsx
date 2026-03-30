@@ -8,10 +8,10 @@ import type { ThrvexGame } from "@/hooks/useThrvexGames";
 const FEATURED_PROVIDERS = ["Spribe", "JILIGaming", "PGSoft", "CQ9"];
 
 const PROVIDER_COLORS: Record<string, [string, string]> = {
-  Spribe: ["#e74c3c", "#c0392b"],
-  JILIGaming: ["#f39c12", "#e67e22"],
-  PGSoft: ["#8e44ad", "#6c3483"],
-  CQ9: ["#2980b9", "#1a5276"],
+  Spribe: ["#c0392b", "#8e1a1a"],
+  JILIGaming: ["#b8860b", "#8b6914"],
+  PGSoft: ["#5b2c6f", "#3a1a4a"],
+  CQ9: ["#1a3a5c", "#0d2137"],
 };
 
 function getGameGradient(provider: string): string {

@@ -6,118 +6,113 @@
 
 @layer base {
   :root {
-    --background: 210 10% 94%;
-    --foreground: 220 15% 15%;
+    /* Diamond Exchange / Anna Exchange inspired dark theme */
+    --background: 220 25% 8%;
+    --foreground: 210 20% 92%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 220 15% 15%;
+    --card: 220 22% 12%;
+    --card-foreground: 210 20% 92%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 15% 15%;
+    --popover: 220 22% 12%;
+    --popover-foreground: 210 20% 92%;
 
-    --primary: 0 80% 48%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 45 100% 50%;
+    --primary-foreground: 220 25% 8%;
 
-    --secondary: 210 8% 90%;
-    --secondary-foreground: 220 15% 20%;
+    --secondary: 220 18% 16%;
+    --secondary-foreground: 210 20% 80%;
 
-    --muted: 210 8% 88%;
-    --muted-foreground: 220 8% 50%;
+    --muted: 220 18% 18%;
+    --muted-foreground: 210 12% 55%;
 
-    --accent: 45 90% 52%;
-    --accent-foreground: 220 15% 10%;
+    --accent: 45 100% 50%;
+    --accent-foreground: 220 25% 8%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 10% 85%;
-    --input: 210 10% 88%;
-    --ring: 0 80% 48%;
+    --border: 220 18% 18%;
+    --input: 220 18% 20%;
+    --ring: 45 100% 50%;
 
     --radius: 0.375rem;
 
-    /* AnnaExch specific tokens */
-    --navbar-bg: 0 0% 100%;
-    --ticker-bg: 142 55% 35%;
+    /* Exchange specific tokens */
+    --navbar-bg: 220 30% 10%;
+    --ticker-bg: 142 70% 32%;
     --ticker-fg: 0 0% 100%;
-    --back: 200 80% 50%;
-    --back-hover: 200 80% 42%;
-    --lay: 340 70% 52%;
-    --lay-hover: 340 70% 44%;
-    --live: 120 70% 40%;
-    --live-red: 0 85% 50%;
-    --green-bar: 142 65% 35%;
-    --highlight: 45 90% 50%;
-    --surface: 210 8% 96%;
-    --surface-hover: 210 8% 92%;
-    --header-dark: 220 20% 18%;
-    --signup-bg: 220 15% 25%;
-    --login-bg: 215 60% 35%;
+    --back: 197 80% 52%;
+    --back-hover: 197 80% 44%;
+    --lay: 340 75% 55%;
+    --lay-hover: 340 75% 46%;
+    --live: 120 70% 42%;
+    --live-red: 0 85% 52%;
+    --green-bar: 142 70% 30%;
+    --highlight: 45 100% 50%;
+    --surface: 220 22% 14%;
+    --surface-hover: 220 22% 18%;
+    --header-dark: 220 30% 6%;
+    --signup-bg: 142 70% 35%;
+    --login-bg: 45 100% 50%;
+    --login-fg: 220 25% 8%;
+    --sport-strip: 220 25% 14%;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 220 15% 20%;
-    --sidebar-primary: 0 80% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 8% 92%;
-    --sidebar-accent-foreground: 220 15% 20%;
-    --sidebar-border: 210 10% 85%;
-    --sidebar-ring: 0 80% 48%;
+    --sidebar-background: 220 25% 9%;
+    --sidebar-foreground: 210 20% 80%;
+    --sidebar-primary: 45 100% 50%;
+    --sidebar-primary-foreground: 220 25% 8%;
+    --sidebar-accent: 220 18% 16%;
+    --sidebar-accent-foreground: 210 20% 80%;
+    --sidebar-border: 220 18% 18%;
+    --sidebar-ring: 45 100% 50%;
   }
 
   .dark {
-    --background: 220 15% 10%;
-    --foreground: 210 10% 90%;
-
-    --card: 220 15% 13%;
-    --card-foreground: 210 10% 90%;
-
-    --popover: 220 15% 13%;
-    --popover-foreground: 210 10% 90%;
-
-    --primary: 0 80% 50%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 220 12% 18%;
-    --secondary-foreground: 210 10% 85%;
-
-    --muted: 220 12% 20%;
-    --muted-foreground: 210 8% 55%;
-
-    --accent: 45 90% 52%;
-    --accent-foreground: 220 15% 10%;
-
+    --background: 220 25% 6%;
+    --foreground: 210 20% 93%;
+    --card: 220 22% 10%;
+    --card-foreground: 210 20% 93%;
+    --popover: 220 22% 10%;
+    --popover-foreground: 210 20% 93%;
+    --primary: 45 100% 50%;
+    --primary-foreground: 220 25% 8%;
+    --secondary: 220 18% 14%;
+    --secondary-foreground: 210 20% 82%;
+    --muted: 220 18% 15%;
+    --muted-foreground: 210 12% 50%;
+    --accent: 45 100% 50%;
+    --accent-foreground: 220 25% 8%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-
-    --border: 220 12% 20%;
-    --input: 220 12% 22%;
-    --ring: 0 80% 50%;
-
-    --navbar-bg: 220 15% 12%;
-    --ticker-bg: 142 55% 30%;
+    --border: 220 18% 15%;
+    --input: 220 18% 18%;
+    --ring: 45 100% 50%;
+    --navbar-bg: 220 30% 8%;
+    --ticker-bg: 142 70% 28%;
     --ticker-fg: 0 0% 100%;
-    --back: 200 80% 45%;
-    --back-hover: 200 80% 38%;
-    --lay: 340 70% 48%;
-    --lay-hover: 340 70% 40%;
+    --back: 197 80% 48%;
+    --back-hover: 197 80% 40%;
+    --lay: 340 75% 50%;
+    --lay-hover: 340 75% 42%;
     --live: 120 70% 38%;
     --live-red: 0 85% 48%;
-    --green-bar: 142 65% 30%;
-    --highlight: 45 90% 48%;
-    --surface: 220 12% 15%;
-    --surface-hover: 220 12% 18%;
-    --header-dark: 220 20% 8%;
-    --signup-bg: 220 15% 30%;
-    --login-bg: 215 60% 40%;
-
-    --sidebar-background: 220 15% 11%;
-    --sidebar-foreground: 210 10% 85%;
-    --sidebar-primary: 0 80% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 12% 18%;
-    --sidebar-accent-foreground: 210 10% 85%;
-    --sidebar-border: 220 12% 20%;
-    --sidebar-ring: 0 80% 50%;
+    --green-bar: 142 70% 26%;
+    --highlight: 45 100% 48%;
+    --surface: 220 22% 11%;
+    --surface-hover: 220 22% 15%;
+    --header-dark: 220 30% 4%;
+    --signup-bg: 142 70% 30%;
+    --login-bg: 45 100% 48%;
+    --login-fg: 220 25% 8%;
+    --sport-strip: 220 25% 11%;
+    --sidebar-background: 220 25% 7%;
+    --sidebar-foreground: 210 20% 82%;
+    --sidebar-primary: 45 100% 48%;
+    --sidebar-primary-foreground: 220 25% 8%;
+    --sidebar-accent: 220 18% 14%;
+    --sidebar-accent-foreground: 210 20% 82%;
+    --sidebar-border: 220 18% 15%;
+    --sidebar-ring: 45 100% 48%;
   }
 }
 
@@ -159,6 +154,11 @@
 
   .bg-login {
     background-color: hsl(var(--login-bg));
+    color: hsl(var(--login-fg));
+  }
+
+  .bg-sport-strip {
+    background-color: hsl(var(--sport-strip));
   }
 
   .text-ticker {
@@ -192,6 +192,14 @@
   }
 
   .gradient-hero {
-    background: linear-gradient(135deg, hsl(220 15% 6%) 0%, hsl(220 14% 12%) 50%, hsl(0 75% 15%) 100%);
+    background: linear-gradient(135deg, hsl(220 30% 6%) 0%, hsl(220 25% 12%) 50%, hsl(45 80% 15%) 100%);
+  }
+
+  .gold-gradient {
+    background: linear-gradient(135deg, hsl(45 100% 50%) 0%, hsl(38 100% 42%) 100%);
+  }
+
+  .navy-gradient {
+    background: linear-gradient(180deg, hsl(220 30% 12%) 0%, hsl(220 25% 8%) 100%);
   }
 }
