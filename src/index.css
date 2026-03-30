@@ -1,0 +1,197 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@layer base {
+  :root {
+    --background: 210 10% 94%;
+    --foreground: 220 15% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 15% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 15% 15%;
+
+    --primary: 0 80% 48%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 8% 90%;
+    --secondary-foreground: 220 15% 20%;
+
+    --muted: 210 8% 88%;
+    --muted-foreground: 220 8% 50%;
+
+    --accent: 45 90% 52%;
+    --accent-foreground: 220 15% 10%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 10% 85%;
+    --input: 210 10% 88%;
+    --ring: 0 80% 48%;
+
+    --radius: 0.375rem;
+
+    /* AnnaExch specific tokens */
+    --navbar-bg: 0 0% 100%;
+    --ticker-bg: 142 55% 35%;
+    --ticker-fg: 0 0% 100%;
+    --back: 200 80% 50%;
+    --back-hover: 200 80% 42%;
+    --lay: 340 70% 52%;
+    --lay-hover: 340 70% 44%;
+    --live: 120 70% 40%;
+    --live-red: 0 85% 50%;
+    --green-bar: 142 65% 35%;
+    --highlight: 45 90% 50%;
+    --surface: 210 8% 96%;
+    --surface-hover: 210 8% 92%;
+    --header-dark: 220 20% 18%;
+    --signup-bg: 220 15% 25%;
+    --login-bg: 215 60% 35%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 220 15% 20%;
+    --sidebar-primary: 0 80% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 8% 92%;
+    --sidebar-accent-foreground: 220 15% 20%;
+    --sidebar-border: 210 10% 85%;
+    --sidebar-ring: 0 80% 48%;
+  }
+
+  .dark {
+    --background: 220 15% 10%;
+    --foreground: 210 10% 90%;
+
+    --card: 220 15% 13%;
+    --card-foreground: 210 10% 90%;
+
+    --popover: 220 15% 13%;
+    --popover-foreground: 210 10% 90%;
+
+    --primary: 0 80% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 12% 18%;
+    --secondary-foreground: 210 10% 85%;
+
+    --muted: 220 12% 20%;
+    --muted-foreground: 210 8% 55%;
+
+    --accent: 45 90% 52%;
+    --accent-foreground: 220 15% 10%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 12% 20%;
+    --input: 220 12% 22%;
+    --ring: 0 80% 50%;
+
+    --navbar-bg: 220 15% 12%;
+    --ticker-bg: 142 55% 30%;
+    --ticker-fg: 0 0% 100%;
+    --back: 200 80% 45%;
+    --back-hover: 200 80% 38%;
+    --lay: 340 70% 48%;
+    --lay-hover: 340 70% 40%;
+    --live: 120 70% 38%;
+    --live-red: 0 85% 48%;
+    --green-bar: 142 65% 30%;
+    --highlight: 45 90% 48%;
+    --surface: 220 12% 15%;
+    --surface-hover: 220 12% 18%;
+    --header-dark: 220 20% 8%;
+    --signup-bg: 220 15% 30%;
+    --login-bg: 215 60% 40%;
+
+    --sidebar-background: 220 15% 11%;
+    --sidebar-foreground: 210 10% 85%;
+    --sidebar-primary: 0 80% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 12% 18%;
+    --sidebar-accent-foreground: 210 10% 85%;
+    --sidebar-border: 220 12% 20%;
+    --sidebar-ring: 0 80% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Oswald', sans-serif;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: 'Oswald', sans-serif;
+  }
+
+  .bg-navbar {
+    background-color: hsl(var(--navbar-bg));
+  }
+
+  .bg-ticker {
+    background-color: hsl(var(--ticker-bg));
+  }
+
+  .bg-green-bar {
+    background-color: hsl(var(--green-bar));
+  }
+
+  .bg-signup {
+    background-color: hsl(var(--signup-bg));
+  }
+
+  .bg-login {
+    background-color: hsl(var(--login-bg));
+  }
+
+  .text-ticker {
+    color: hsl(var(--ticker-fg));
+  }
+
+  .animate-pulse-live {
+    animation: pulse-live 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-live {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .animate-marquee {
+    animation: marquee 30s linear infinite;
+  }
+
+  .gradient-hero {
+    background: linear-gradient(135deg, hsl(220 15% 6%) 0%, hsl(220 14% 12%) 50%, hsl(0 75% 15%) 100%);
+  }
+}
