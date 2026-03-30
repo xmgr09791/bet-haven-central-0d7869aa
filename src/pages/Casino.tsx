@@ -1,14 +1,54 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, Gamepad2, Tv, Dice5, TrendingUp, Sparkles, Trophy, Zap, LayoutGrid } from "lucide-react";
 import { useThrvexProviders, useThrvexGames, type ThrvexGame } from "@/hooks/useThrvexGames";
+
+type Category = {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  providers: string[];
+};
+
+const CATEGORIES: Category[] = [
+  { id: "all", label: "All", icon: <LayoutGrid className="h-3.5 w-3.5" />, providers: [] },
+  { id: "slots", label: "Slots", icon: <Sparkles className="h-3.5 w-3.5" />, providers: ["PGSoft", "CQ9", "JDB", "Pragmatic", "NetEnt", "Habanero", "Microgaming", "PlaynGo", "RedTiger", "Booongo", "Playstar", "Nolimit City", "EvoPlay", "BGaming", "Hacksaw", "Push Gaming", "Thunderkick", "Relax Gaming", "AvatarUX", "Print Studios", "Felix Gaming", "3Oaks", "Funky Games"] },
+  { id: "crash", label: "Crash", icon: <TrendingUp className="h-3.5 w-3.5" />, providers: ["Spribe", "SmartSoft", "Turbo Games", "Aviatrix", "BetGames"] },
+  { id: "live", label: "Live Casino", icon: <Tv className="h-3.5 w-3.5" />, providers: ["Evolution", "Ezugi", "SA Gaming", "Sexy Gaming", "Asia Gaming", "Allbet", "Dream Gaming", "WM Casino", "Vivo Gaming", "MG Live", "BG Live", "Bota", "Bet Games"] },
+  { id: "table", label: "Table Games", icon: <Dice5 className="h-3.5 w-3.5" />, providers: ["KingMaker", "Saba", "LUDO"] },
+  { id: "fishing", label: "Fishing", icon: <Gamepad2 className="h-3.5 w-3.5" />, providers: ["JILIGaming", "CQ9", "JDB", "Fa Chai", "KA Gaming", "YGG", "RICH88"] },
+  { id: "arcade", label: "Arcade", icon: <Zap className="h-3.5 w-3.5" />, providers: ["FunTa", "YesBingo", "JILI", "Rich88", "PS Gaming"] },
+  { id: "sport", label: "Sports", icon: <Trophy className="h-3.5 w-3.5" />, providers: ["Digitain", "BTi", "CMD", "UG Sport", "SBO"] },
+];
+
+const PROVIDER_COLORS: Record<string, [string, string]> = {
+  Spribe: ["#e74c3c", "#c0392b"],
+  JILIGaming: ["#f39c12", "#e67e22"],
+  PGSoft: ["#8e44ad", "#6c3483"],
+  CQ9: ["#2980b9", "#1a5276"],
+  JDB: ["#27ae60", "#1e8449"],
+  Pragmatic: ["#e74c3c", "#922b21"],
+  Evolution: ["#2c3e50", "#1a252f"],
+  Habanero: ["#d35400", "#a04000"],
+  KingMaker: ["#f1c40f", "#d4ac0d"],
+};
+
+function getGameGradient(provider: string): string {
+  const colors = PROVIDER_COLORS[provider] || ["#2c3e50", "#1a252f"];
+  return `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
+}
+
+function getInitials(name: string): string {
+  return name.split(/[\s-]+/).map(w => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+}
 
 const Casino = () => {
   const navigate = useNavigate();
+  const [activeCategory, setActiveCategory] = useState("all");
   const [activeProvider, setActiveProvider] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const { isLoggedIn } = useAuth();
@@ -17,12 +57,29 @@ const Casino = () => {
   const { providers, loading: providersLoading } = useThrvexProviders();
   const { games, loading: gamesLoading } = useThrvexGames(activeProvider);
 
+  // Filter providers by selected category
+  const filteredProviders = useMemo(() => {
+    if (activeCategory === "all") return providers;
+    const cat = CATEGORIES.find(c => c.id === activeCategory);
+    if (!cat) return providers;
+    // Match providers case-insensitively
+    return providers.filter(p =>
+      cat.providers.some(cp => p.toLowerCase().includes(cp.toLowerCase()) || cp.toLowerCase().includes(p.toLowerCase()))
+    );
+  }, [providers, activeCategory]);
+
   const handleGameLaunch = (game: ThrvexGame) => {
     if (!isLoggedIn) {
       toast({ title: "Login Required", description: "Please login to play games", variant: "destructive" });
       return;
     }
     navigate(`/play?id=${encodeURIComponent(game.game_uid)}&name=${encodeURIComponent(game.game_name)}`);
+  };
+
+  const handleCategoryChange = (catId: string) => {
+    setActiveCategory(catId);
+    setActiveProvider(null);
+    setSearchQuery("");
   };
 
   const filtered = games.filter((g) => {
@@ -35,12 +92,33 @@ const Casino = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="pb-16 md:pb-0">
+        {/* Header */}
         <div className="bg-green-bar px-4 py-2 flex items-center gap-2">
           <span className="text-sm">🎰</span>
           <h1 className="font-display text-sm font-bold uppercase tracking-wider text-primary-foreground">Casino Games</h1>
           <span className="ml-auto rounded bg-primary-foreground/20 px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
             {providers.length} Providers
           </span>
+        </div>
+
+        {/* Category Tabs */}
+        <div className="bg-card border-b border-border">
+          <div className="flex gap-0.5 overflow-x-auto scrollbar-hide px-1.5 py-1.5">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => handleCategoryChange(cat.id)}
+                className={`shrink-0 flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[10px] font-bold transition-colors whitespace-nowrap ${
+                  activeCategory === cat.id
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                {cat.icon}
+                {cat.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Search */}
@@ -66,19 +144,23 @@ const Casino = () => {
             </div>
           ) : (
             <div className="flex gap-1 overflow-x-auto scrollbar-hide p-2">
-              {providers.map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setActiveProvider(activeProvider === p ? null : p)}
-                  className={`shrink-0 rounded-md px-3 py-1.5 text-[10px] font-bold transition-colors whitespace-nowrap ${
-                    activeProvider === p
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-surface text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
+              {filteredProviders.length === 0 ? (
+                <p className="text-xs text-muted-foreground py-2 px-2">No providers in this category</p>
+              ) : (
+                filteredProviders.map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setActiveProvider(activeProvider === p ? null : p)}
+                    className={`shrink-0 rounded-md px-3 py-1.5 text-[10px] font-bold transition-colors whitespace-nowrap ${
+                      activeProvider === p
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-surface text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))
+              )}
             </div>
           )}
         </div>
@@ -88,7 +170,11 @@ const Casino = () => {
           <div className="flex flex-col items-center justify-center py-16 text-center px-4">
             <span className="text-4xl mb-3">🎰</span>
             <p className="text-sm font-medium text-foreground">Select a Provider</p>
-            <p className="text-xs text-muted-foreground mt-1">Choose a provider above to view their games</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {activeCategory === "all"
+                ? "Choose a provider above to view their games"
+                : `Choose a ${CATEGORIES.find(c => c.id === activeCategory)?.label} provider to see games`}
+            </p>
           </div>
         )}
 
@@ -113,15 +199,22 @@ const Casino = () => {
                       onClick={() => handleGameLaunch(game)}
                       className="group relative overflow-hidden rounded-lg border border-border bg-card transition-all hover:border-primary/40 hover:shadow-md"
                     >
-                      <div className="aspect-[4/3] flex items-center justify-center bg-muted/30 p-2">
-                        <span className="text-2xl">🎮</span>
+                      <div
+                        className="aspect-[4/3] flex flex-col items-center justify-center p-2"
+                        style={{ background: getGameGradient(game.provider_name) }}
+                      >
+                        <span className="text-lg font-black text-white/90 drop-shadow-md leading-none">
+                          {getInitials(game.game_name)}
+                        </span>
+                        <span className="text-[6px] text-white/50 mt-0.5 uppercase tracking-wider">
+                          {game.provider_name}
+                        </span>
                       </div>
                       <div className="px-1.5 py-1.5 text-center">
                         <p className="text-[10px] font-semibold text-foreground truncate">{game.game_name}</p>
-                        <p className="text-[8px] text-muted-foreground">{game.provider_name}</p>
                       </div>
-                      <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/40 transition-colors flex items-center justify-center">
-                        <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded-md bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground">PLAY</span>
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                        <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded-md bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-lg">PLAY</span>
                       </div>
                     </button>
                   ))}
