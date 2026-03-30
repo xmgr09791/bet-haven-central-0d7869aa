@@ -191,10 +191,13 @@ async function getBlockedGameUids(): Promise<Set<string>> {
 
 async function enrichGamesWithImages(games: any[], providerName: string): Promise<any[]> {
   const imageMap = await fetchImageMap(providerName);
-  return games.map(g => ({
-    ...g,
-    image: imageMap[g.game_uid] || null,
-  }));
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  return games.map(g => {
+    const thrvexImg = imageMap[g.game_uid] || null;
+    // Fallback to AI-generated thumbnail in storage
+    const storageImg = thrvexImg ? null : `${supabaseUrl}/storage/v1/object/public/game-thumbnails/${providerName}/${g.game_uid}.png`;
+    return { ...g, image: thrvexImg || storageImg };
+  });
 }
 
 Deno.serve(async (req: Request) => {
