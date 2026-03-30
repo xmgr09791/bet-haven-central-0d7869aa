@@ -267,10 +267,13 @@ export type Database = {
           name: string
           parent_id: string | null
           phone: string | null
+          referral_code: string | null
+          referred_by: string | null
           share: number | null
           status: string | null
           updated_at: string | null
           user_id: string | null
+          vip_level: string | null
         }
         Insert: {
           balance?: number | null
@@ -282,10 +285,13 @@ export type Database = {
           name: string
           parent_id?: string | null
           phone?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
           share?: number | null
           status?: string | null
           updated_at?: string | null
           user_id?: string | null
+          vip_level?: string | null
         }
         Update: {
           balance?: number | null
@@ -297,15 +303,67 @@ export type Database = {
           name?: string
           parent_id?: string | null
           phone?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
           share?: number | null
           status?: string | null
           updated_at?: string | null
           user_id?: string | null
+          vip_level?: string | null
         }
         Relationships: [
           {
             foreignKeyName: "profiles_parent_id_fkey"
             columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_earnings: {
+        Row: {
+          amount: number
+          created_at: string | null
+          id: string
+          referred_profile_id: string
+          referrer_profile_id: string
+          source: string | null
+        }
+        Insert: {
+          amount?: number
+          created_at?: string | null
+          id?: string
+          referred_profile_id: string
+          referrer_profile_id: string
+          source?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          id?: string
+          referred_profile_id?: string
+          referrer_profile_id?: string
+          source?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_earnings_referred_profile_id_fkey"
+            columns: ["referred_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_earnings_referrer_profile_id_fkey"
+            columns: ["referrer_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -365,18 +423,21 @@ export type Database = {
       }
       site_settings: {
         Row: {
+          category: string | null
           id: string
           key: string
           updated_at: string | null
           value: string
         }
         Insert: {
+          category?: string | null
           id?: string
           key: string
           updated_at?: string | null
           value?: string
         }
         Update: {
+          category?: string | null
           id?: string
           key?: string
           updated_at?: string | null
