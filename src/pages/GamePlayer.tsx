@@ -48,7 +48,7 @@ const GamePlayer = () => {
     };
 
     launchGame();
-  }, [gameId, currentUser, isLoggedIn, authLoading]);
+  }, [gameId, currentUser, authUser, isLoggedIn, authLoading]);
 
   const handleClose = () => {
     navigate("/casino");
