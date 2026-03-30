@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import type {} from "@/contexts/AuthContext";
 import { Loader2, X, Maximize2, Minimize2, RotateCcw, WifiOff } from "lucide-react";
 
 const GamePlayer = () => {
@@ -19,6 +20,10 @@ const GamePlayer = () => {
   useEffect(() => {
     // Wait for auth to finish loading
     if (authLoading) return;
+
+    // Auth finished but profile may still be loading (setTimeout in AuthContext)
+    // If authUser exists but currentUser is null, wait for profile to populate
+    if (authUser && !currentUser) return;
 
     if (!isLoggedIn || !currentUser || !gameId) {
       setError(!gameId ? "Invalid game" : "Login required to play games");
