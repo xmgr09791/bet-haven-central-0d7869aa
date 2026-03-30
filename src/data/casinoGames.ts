@@ -38,8 +38,11 @@ export const categories = [
 
 // THRVEX CDN for game images
 const THRVEX_MAC88 = "https://thrvex.site/providers/MAC88";
-const CDN = "https://ossimg.91admin123admin.com/91club/gamelogo/TB_Chess";
-const BETAPI_IMG = "https://betapi.space/public/images/x";
+const THRVEX_SPRIBE = "https://thrvex.site/providers/spribe";
+const THRVEX_JILI = "https://thrvex.site/providers/jili";
+const THRVEX_JDB = "https://thrvex.site/providers/jdb";
+const THRVEX_CQ9 = "https://thrvex.site/providers/cq9";
+const THRVEX_PGSOFT = "https://thrvex.site/providers/pgsoft";
 
 export const providers: Provider[] = [
   // Original providers
