@@ -16,13 +16,38 @@ type Category = {
 
 const CATEGORIES: Category[] = [
   { id: "all", label: "All", icon: <LayoutGrid className="h-3.5 w-3.5" />, providers: [] },
-  { id: "slots", label: "Slots", icon: <Sparkles className="h-3.5 w-3.5" />, providers: ["PGSoft", "CQ9", "JDB", "Pragmatic", "NetEnt", "Habanero", "Microgaming", "PlaynGo", "RedTiger", "Booongo", "Playstar", "Nolimit City", "EvoPlay", "BGaming", "Hacksaw", "Push Gaming", "Thunderkick", "Relax Gaming", "AvatarUX", "Print Studios", "Felix Gaming", "3Oaks", "Funky Games"] },
-  { id: "crash", label: "Crash", icon: <TrendingUp className="h-3.5 w-3.5" />, providers: ["Spribe", "SmartSoft", "Turbo Games", "Aviatrix", "BetGames"] },
-  { id: "live", label: "Live Casino", icon: <Tv className="h-3.5 w-3.5" />, providers: ["Evolution", "Ezugi", "SA Gaming", "Sexy Gaming", "Asia Gaming", "Allbet", "Dream Gaming", "WM Casino", "Vivo Gaming", "MG Live", "BG Live", "Bota", "Bet Games"] },
-  { id: "table", label: "Table Games", icon: <Dice5 className="h-3.5 w-3.5" />, providers: ["KingMaker", "Saba", "LUDO"] },
-  { id: "fishing", label: "Fishing", icon: <Gamepad2 className="h-3.5 w-3.5" />, providers: ["JILIGaming", "CQ9", "JDB", "Fa Chai", "KA Gaming", "YGG", "RICH88"] },
-  { id: "arcade", label: "Arcade", icon: <Zap className="h-3.5 w-3.5" />, providers: ["FunTa", "YesBingo", "JILI", "Rich88", "PS Gaming"] },
-  { id: "sport", label: "Sports", icon: <Trophy className="h-3.5 w-3.5" />, providers: ["Digitain", "BTi", "CMD", "UG Sport", "SBO"] },
+  { id: "slots", label: "Slots", icon: <Sparkles className="h-3.5 w-3.5" />, providers: [
+    "PGSoft", "CQ9", "JDBGaming", "PragmaticPlay-Asia", "PragmaticPlay-EU", "Evolutioin-Netent", "Evolution-NetEnt(Asia)",
+    "Habanero", "Microgaming", "PlaynGo", "Evolutioin-RedTiger", "Evolutioin-Red Tiger(Asia)", "Evolutioin-BigTimeGaming",
+    "Evolution-BigTimeGaming(Asia)", "Evolution-NLC", "Evolution-NLC(Asia)", "Evoplay-aisa", "Evoplay-eu", "Bgaming",
+    "Hacksaw Asia", "Hacksaw Latam", "Hacksaw World", "RelaxGaming", "Funky Games", "Endorphina", "GameArt",
+    "Playson", "Playtech", "Playtech(ROW)", "Skywind", "RubyPlay", "Kalamba", "BNG", "BNG3oks",
+    "FastSpin", "NextSpin", "TADAGaming", "EpicWin", "PgsGaming", "Askmeslot", "SG(SpadeGaming)",
+    "Yellow Bat", "YGR", "100hp", "Astar", "casini", "Pix", "VeliPlay", "Wonwon"
+  ] },
+  { id: "crash", label: "Crash", icon: <TrendingUp className="h-3.5 w-3.5" />, providers: [
+    "Spribe", "Smartsoft", "Turbogames Asia", "Turbogames World", "Aviatrix", "Galaxsys", "Mini"
+  ] },
+  { id: "live", label: "Live Casino", icon: <Tv className="h-3.5 w-3.5" />, providers: [
+    "Evolution Live", "Evolution Live(Asia)", "Ezugi", "SaGaming", "Sexy", "DreamGaming", "WM",
+    "BigGaming", "CreedRoomz", "PragmaticPlayLive-Asia", "PragmaticPlayLive-EU", "YeeBet",
+    "GAMINGSOFT-AI LIVE CASINO", "GAMINGSOFT-WOW", "Ag", "V8", "VA", "BtGaming"
+  ] },
+  { id: "table", label: "Table Games", icon: <Dice5 className="h-3.5 w-3.5" />, providers: [
+    "KM", "km-oneGaming", "KY", "Casino Game", "RG", "Rectangle", "InOut", "Vplus"
+  ] },
+  { id: "fishing", label: "Fishing", icon: <Gamepad2 className="h-3.5 w-3.5" />, providers: [
+    "JILIGaming", "JILISweep", "CQ9", "JDBGaming", "FaChaiGaming", "KA", "Rich88", "PenguinKing"
+  ] },
+  { id: "arcade", label: "Arcade", icon: <Zap className="h-3.5 w-3.5" />, providers: [
+    "Rich88", "JILIGaming", "EazyGaming", "CPGAME", "MAC88", "9game", "2J", "5G",
+    "Amigo", "Aog", "18Peaches", "T1", "TF", "Topbet", "MT", "IA", "iDeal",
+    "LIVE22", "EVO888H5", "ATG", "ATM", "crowdplay", "expanse", "KoolBet"
+  ] },
+  { id: "sport", label: "Sports", icon: <Trophy className="h-3.5 w-3.5" />, providers: [
+    "Bti", "CMD", "SBO", "SABASports(IBC)", "UnitedGaming", "DpSports", "DpEsports",
+    "LuckSport", "Ongaming", "WS168"
+  ] },
 ];
 
 const PROVIDER_COLORS: Record<string, [string, string]> = {
