@@ -14,13 +14,13 @@ Deno.serve(async (req: Request) => {
     const url = new URL(req.url);
     const action = url.searchParams.get("action") || "providers";
     const provider = url.searchParams.get("provider") || "";
+    const providers = url.searchParams.get("providers") || ""; // comma-separated
 
     const apiBase = "https://api.thrvex.site/thrvexapi/api.php";
 
     if (action === "providers") {
       const resp = await fetch(`${apiBase}?action=providers`);
       const data = await resp.json();
-      // Filter out discontinued providers
       const skipPatterns = ["下架", "暂停"];
       const filtered = (data.data || []).filter((p: string) =>
         !skipPatterns.some(pat => p.includes(pat))
@@ -46,8 +46,39 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // Fetch games from multiple providers at once
+    if (action === "multi_games") {
+      if (!providers) {
+        return new Response(
+          JSON.stringify({ code: 1, msg: "providers parameter required (comma-separated)" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const provList = providers.split(",").map(p => p.trim()).filter(Boolean).slice(0, 10);
+      const results = await Promise.allSettled(
+        provList.map(async (prov) => {
+          const resp = await fetch(`${apiBase}?action=games&provider=${encodeURIComponent(prov)}`);
+          const data = await resp.json();
+          return { provider: prov, games: data.data || [] };
+        })
+      );
+
+      const allData: Record<string, any[]> = {};
+      results.forEach((r) => {
+        if (r.status === "fulfilled") {
+          allData[r.value.provider] = r.value.games;
+        }
+      });
+
+      return new Response(
+        JSON.stringify({ code: 0, data: allData }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=1800" } }
+      );
+    }
+
     return new Response(
-      JSON.stringify({ code: 1, msg: "Invalid action. Use 'providers' or 'games'" }),
+      JSON.stringify({ code: 1, msg: "Invalid action. Use 'providers', 'games', or 'multi_games'" }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
