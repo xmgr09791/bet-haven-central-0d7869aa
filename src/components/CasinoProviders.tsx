@@ -1,10 +1,14 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 
-const providers = Array.from({ length: 10 }, (_, i) => ({
-  id: i + 1,
-  img: `/images/providers/provider${i + 1}.webp`,
-}));
+const providers = [
+  { id: 1, img: "https://thrvex.site/providers-icon/mac88.png", name: "MAC88" },
+  { id: 2, img: "https://thrvex.site/providers/spribe.svg", name: "Spribe" },
+  { id: 3, img: "https://thrvex.site/providers/jili.svg", name: "JILI" },
+  { id: 4, img: "https://thrvex.site/providers/jdb.svg", name: "JDB" },
+  { id: 5, img: "https://thrvex.site/providers/cq9.svg", name: "CQ9" },
+  { id: 6, img: "https://thrvex.site/providers/pgsoft.svg", name: "PG Soft" },
+];
 
 export function CasinoProviders() {
   const scrollRef = useRef<HTMLDivElement>(null);
