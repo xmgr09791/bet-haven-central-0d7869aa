@@ -1,17 +1,23 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
+import { useNavigate } from "react-router-dom";
 
 const providers = [
-  { id: 1, img: "https://thrvex.site/providers-icon/mac88.png", name: "MAC88" },
-  { id: 2, img: "https://thrvex.site/providers/spribe.svg", name: "Spribe" },
-  { id: 3, img: "https://thrvex.site/providers/jili.svg", name: "JILI" },
-  { id: 4, img: "https://thrvex.site/providers/jdb.svg", name: "JDB" },
-  { id: 5, img: "https://thrvex.site/providers/cq9.svg", name: "CQ9" },
-  { id: 6, img: "https://thrvex.site/providers/pgsoft.svg", name: "PG Soft" },
+  { name: "MAC88", img: "https://veltrix.cricbet99.me.uk/images/providers/provider1.webp" },
+  { name: "MAC Excite", img: "https://veltrix.cricbet99.me.uk/images/providers/provider2.webp" },
+  { name: "CreedRoomz", img: "https://veltrix.cricbet99.me.uk/images/providers/provider4.webp" },
+  { name: "Ezugi", img: "https://veltrix.cricbet99.me.uk/images/providers/provider5.webp" },
+  { name: "SmartSoft", img: "https://veltrix.cricbet99.me.uk/images/providers/provider6.webp" },
+  { name: "Turbo Games", img: "https://veltrix.cricbet99.me.uk/images/providers/provider7.webp" },
+  { name: "Spribe", img: "https://veltrix.cricbet99.me.uk/images/providers/provider8.webp" },
+  { name: "VV Gaming", img: "https://veltrix.cricbet99.me.uk/images/providers/provider9.webp" },
+  { name: "Evolution", img: "https://veltrix.cricbet99.me.uk/images/providers/provider10.webp" },
+  { name: "PGSoft", img: "https://veltrix.cricbet99.me.uk/images/providers/provider3.webp" },
 ];
 
 export function CasinoProviders() {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   const scroll = (dir: "left" | "right") => {
     if (scrollRef.current) {
@@ -24,15 +30,19 @@ export function CasinoProviders() {
 
   return (
     <div className="mt-1">
-      {/* Section header */}
       <div className="flex items-center gap-2 bg-green-bar px-3 py-1.5">
         <span className="text-xs">🎰</span>
         <span className="text-[11px] font-bold uppercase tracking-wider text-primary-foreground">
           Casino Provider
         </span>
+        <button
+          onClick={() => navigate("/casino")}
+          className="ml-auto text-[10px] font-bold text-primary-foreground/80 hover:text-primary-foreground"
+        >
+          View All →
+        </button>
       </div>
 
-      {/* Provider scroll */}
       <div className="relative bg-card">
         <button
           onClick={() => scroll("left")}
@@ -43,18 +53,27 @@ export function CasinoProviders() {
 
         <div
           ref={scrollRef}
-          className="flex gap-1 overflow-x-auto scrollbar-hide p-2"
+          className="flex gap-1.5 overflow-x-auto scrollbar-hide p-2"
         >
           {providers.map((p) => (
             <button
-              key={p.id}
-              className="shrink-0 w-[120px] md:w-[140px] rounded overflow-hidden hover:opacity-80 transition-opacity"
+              key={p.name}
+              onClick={() => navigate("/casino")}
+              className="shrink-0 w-[110px] md:w-[130px] rounded-lg overflow-hidden border border-border/30 hover:border-primary/40 hover:scale-105 transition-all bg-surface"
             >
               <img
                 src={p.img}
-                alt={`Provider ${p.id}`}
+                alt={p.name}
                 className="h-full w-full object-cover aspect-[3/2]"
                 loading="lazy"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  target.style.display = "none";
+                  const parent = target.parentElement;
+                  if (parent) {
+                    parent.innerHTML = `<div class="aspect-[3/2] flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5"><span class="text-xs font-bold text-foreground">${p.name}</span></div>`;
+                  }
+                }}
               />
             </button>
           ))}

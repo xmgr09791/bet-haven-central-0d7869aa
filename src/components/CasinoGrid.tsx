@@ -5,102 +5,58 @@ import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import type { ThrvexGame } from "@/hooks/useThrvexGames";
 
-const FEATURED_PROVIDERS = ["Spribe", "JILIGaming", "PGSoft", "CQ9"];
-
-const PROVIDER_COLORS: Record<string, [string, string]> = {
-  Spribe: ["#c0392b", "#8e1a1a"],
-  JILIGaming: ["#b8860b", "#8b6914"],
-  PGSoft: ["#5b2c6f", "#3a1a4a"],
-  CQ9: ["#1a3a5c", "#0d2137"],
-};
-
-function getGameGradient(provider: string): string {
-  const colors = PROVIDER_COLORS[provider] || ["#2c3e50", "#1a252f"];
-  return `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
-}
-
-function getInitials(name: string): string {
-  return name.split(/[\s-]+/).map(w => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
-}
+// Featured casino games with images from the reference site
+const FEATURED_CASINO_GAMES = [
+  { name: "Dragon Tiger", img: "https://veltrix.cricbet99.me.uk/images/casino/dragon-tiger.webp" },
+  { name: "Dragon Tiger Lion", img: "https://veltrix.cricbet99.me.uk/images/casino/dt-20-20.webp" },
+  { name: "DT 1 Day", img: "https://veltrix.cricbet99.me.uk/images/casino/dt-1day.webp" },
+  { name: "Baccarat", img: "https://veltrix.cricbet99.me.uk/images/casino/baccarat.webp" },
+  { name: "Baccarat 1 Day", img: "https://veltrix.cricbet99.me.uk/images/casino/baccarat-1day.webp" },
+  { name: "29 Card Battle", img: "https://veltrix.cricbet99.me.uk/images/casino/29card.webp" },
+  { name: "Sicbo", img: "https://veltrix.cricbet99.me.uk/images/casino/sicbo.webp" },
+  { name: "Roulette", img: "https://veltrix.cricbet99.me.uk/images/casino/roulette.webp" },
+  { name: "20-20 Poker", img: "https://veltrix.cricbet99.me.uk/images/casino/poker.webp" },
+  { name: "Poker 1 Day", img: "https://veltrix.cricbet99.me.uk/images/casino/poker-1day.webp" },
+  { name: "Lucky 7", img: "https://veltrix.cricbet99.me.uk/images/casino/lucky7.webp" },
+  { name: "Andar Bahar", img: "https://veltrix.cricbet99.me.uk/images/casino/andar-bahar.webp" },
+  { name: "Teen Patti", img: "https://veltrix.cricbet99.me.uk/images/casino/teenpatti.webp" },
+  { name: "32 Cards", img: "https://veltrix.cricbet99.me.uk/images/casino/32cards.webp" },
+  { name: "Super Over", img: "https://veltrix.cricbet99.me.uk/images/casino/super-over.webp" },
+  { name: "Hi-Lo", img: "https://veltrix.cricbet99.me.uk/images/casino/high-low.webp" },
+];
 
 export function CasinoGrid() {
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
   const { toast } = useToast();
-  const [games, setGames] = useState<ThrvexGame[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const projId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-        const allGames: ThrvexGame[] = [];
-        
-        // Fetch games from featured providers in parallel
-        const results = await Promise.allSettled(
-          FEATURED_PROVIDERS.map(async (prov) => {
-            const resp = await globalThis.fetch(
-              `https://${projId}.supabase.co/functions/v1/thrvex-games?action=games&provider=${encodeURIComponent(prov)}`
-            );
-            const json = await resp.json();
-            return (json.data || []).slice(0, 4) as ThrvexGame[];
-          })
-        );
-        
-        results.forEach((r) => {
-          if (r.status === "fulfilled") allGames.push(...r.value);
-        });
-        
-        setGames(allGames);
-      } catch (e) {
-        console.error("Failed to fetch featured games:", e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
-  }, []);
-
-  const handleGameLaunch = (game: ThrvexGame) => {
+  const handleGameClick = (gameName: string) => {
     if (!isLoggedIn) {
       toast({ title: "Login Required", description: "Please login to play games", variant: "destructive" });
       return;
     }
-    navigate(`/play?id=${encodeURIComponent(game.game_uid)}&name=${encodeURIComponent(game.game_name)}`);
+    // Navigate to casino page where they can find and play games
+    navigate("/casino");
   };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="h-5 w-5 animate-spin text-primary" />
-      </div>
-    );
-  }
 
   return (
     <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-0.5">
-      {games.map((game) => (
+      {FEATURED_CASINO_GAMES.map((game) => (
         <button
-          key={game.game_uid}
-          onClick={() => handleGameLaunch(game)}
+          key={game.name}
+          onClick={() => handleGameClick(game.name)}
           className="group relative overflow-hidden aspect-[4/3] rounded-sm hover:scale-105 transition-transform"
         >
-          <div
-            className="h-full w-full flex flex-col items-center justify-center"
-            style={{ background: getGameGradient(game.provider_name) }}
-          >
-            <span className="text-lg sm:text-xl font-black text-white/90 drop-shadow-md leading-none">
-              {getInitials(game.game_name)}
-            </span>
-            <span className="text-[6px] text-white/60 mt-0.5 font-medium tracking-wider uppercase">
-              {game.provider_name}
-            </span>
-          </div>
-          <div className="absolute bottom-0 left-0 right-0 bg-black/70 px-1 py-0.5">
-            <p className="text-[7px] sm:text-[8px] font-semibold text-white truncate">{game.game_name}</p>
-          </div>
+          <img
+            src={game.img}
+            alt={game.name}
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-            <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded bg-primary px-2 py-1 text-[9px] sm:text-[10px] font-bold text-primary-foreground shadow-lg">PLAY</span>
+            <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded bg-primary px-2 py-1 text-[9px] sm:text-[10px] font-bold text-primary-foreground shadow-lg">
+              PLAY
+            </span>
           </div>
         </button>
       ))}
