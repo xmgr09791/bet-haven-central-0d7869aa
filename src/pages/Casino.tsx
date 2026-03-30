@@ -6,7 +6,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Search, Loader2, Gamepad2, Tv, Dice5, TrendingUp, Sparkles, Trophy, Zap, LayoutGrid } from "lucide-react";
 import { useThrvexProviders, type ThrvexGame } from "@/hooks/useThrvexGames";
-import { getGameEmoji, getGameGradient } from "@/lib/gameIcons";
+import { getGameGradient } from "@/lib/gameIcons";
+
+const GAME_IMG_CDN = "https://betapi.space/public/images/x";
 
 type Category = {
   id: string;
@@ -293,23 +295,37 @@ const Casino = () => {
   );
 };
 
-// Individual game card component
+// Individual game card component with real CDN images
 function GameCard({ game, onLaunch }: { game: ThrvexGame; onLaunch: (g: ThrvexGame) => void }) {
-  const emoji = getGameEmoji(game.game_name);
+  const [imgError, setImgError] = useState(false);
+  const imgUrl = `${GAME_IMG_CDN}/${game.id}.png`;
 
   return (
     <button
       onClick={() => onLaunch(game)}
       className="group relative overflow-hidden rounded-lg border border-border bg-card transition-all hover:border-primary/40 hover:shadow-md hover:scale-[1.03]"
     >
-      <div
-        className="aspect-[4/3] flex flex-col items-center justify-center p-1.5 relative"
-        style={{ background: getGameGradient(game.provider_name) }}
-      >
-        {/* Game emoji icon */}
-        <span className="text-2xl sm:text-3xl drop-shadow-lg mb-0.5">{emoji}</span>
+      <div className="aspect-[4/3] relative overflow-hidden">
+        {!imgError ? (
+          <img
+            src={imgUrl}
+            alt={game.game_name}
+            className="h-full w-full object-cover"
+            loading="lazy"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div
+            className="h-full w-full flex flex-col items-center justify-center"
+            style={{ background: getGameGradient(game.provider_name) }}
+          >
+            <span className="text-lg font-black text-white/90 drop-shadow-md leading-none">
+              {game.game_name.split(/[\s-]+/).map(w => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase()}
+            </span>
+          </div>
+        )}
         {/* Provider badge */}
-        <span className="absolute top-1 left-1 bg-black/40 rounded px-1 py-0.5 text-[5px] sm:text-[6px] text-white/80 font-bold uppercase tracking-wider backdrop-blur-sm">
+        <span className="absolute top-1 left-1 bg-black/50 rounded px-1 py-0.5 text-[5px] sm:text-[6px] text-white font-bold uppercase tracking-wider backdrop-blur-sm">
           {game.provider_name}
         </span>
       </div>
