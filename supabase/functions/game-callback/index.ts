@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 Deno.serve(async (req: Request) => {
@@ -17,7 +17,7 @@ Deno.serve(async (req: Request) => {
   try {
     const url = new URL(req.url);
 
-    // GET: Balance check from BetAPI
+    // GET: Balance check from THRVEX
     if (req.method === "GET") {
       const action = url.searchParams.get("action");
       const userId = url.searchParams.get("userid");
@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // POST: Bet/Win update from BetAPI
+    // POST: Bet/Win update from THRVEX
     if (req.method === "POST") {
       const data = await req.json();
       const { user_id, bet_amount = 0, win_amount = 0, game_name, provider } = data;
@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
         await supabase.from("bets").insert({
           profile_id: user_id,
           match_event: game_name || "Casino Game",
-          selection: provider || "Casino",
+          selection: provider || "THRVEX Casino",
           odds: 1,
           stake: bet_amount,
           bet_type: "back",
@@ -134,6 +134,7 @@ Deno.serve(async (req: Request) => {
       { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
+    console.error("Game callback error:", err);
     return new Response(
       JSON.stringify({ code: 1, msg: "Internal error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

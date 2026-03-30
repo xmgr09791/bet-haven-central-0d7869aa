@@ -15,13 +15,13 @@ Deno.serve(async (req: Request) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get agent credentials from secrets
-    const agentId = Deno.env.get("BETAPI_AGENT_ID") || "GD007";
-    const agentKey = Deno.env.get("BETAPI_AGENT_KEY") || "";
+    // Get THRVEX agent credentials from secrets
+    const agentId = Deno.env.get("THRVEX_AGENT_ID") || "";
+    const agentKey = Deno.env.get("THRVEX_AGENT_KEY") || "";
 
-    if (!agentKey) {
+    if (!agentId || !agentKey) {
       return new Response(
-        JSON.stringify({ error: "Agent key not configured" }),
+        JSON.stringify({ error: "THRVEX agent credentials not configured" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -35,22 +35,21 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Get settings from DB
+    // Get optional overrides from site_settings
     const { data: settings } = await supabase
       .from("site_settings")
       .select("key, value")
-      .in("key", ["betapi_server_url", "api_currency", "betapi_agent_id"]);
+      .in("key", ["thrvex_server_url", "api_currency"]);
 
     const settingsMap = new Map((settings || []).map((s: any) => [s.key, s.value]));
-    const serverUrl = settingsMap.get("betapi_server_url") || "https://betapi.space/v1001/beta";
+    const serverUrl = settingsMap.get("thrvex_server_url") || "https://live.thrvex.site/v9095/beta";
     const currency = settingsMap.get("api_currency") || "INR";
-    const dbAgentId = settingsMap.get("betapi_agent_id") || agentId;
 
     // Callback URL is this project's game-callback edge function
     const callbackUrl = `${supabaseUrl}/functions/v1/game-callback`;
 
     const params = new URLSearchParams({
-      agentid: dbAgentId,
+      agentid: agentId,
       agentkey: agentKey,
       userid: userid,
       gameid: gameid,
@@ -65,6 +64,7 @@ Deno.serve(async (req: Request) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
+    console.error("Game launch error:", err);
     return new Response(
       JSON.stringify({ error: "Internal error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
