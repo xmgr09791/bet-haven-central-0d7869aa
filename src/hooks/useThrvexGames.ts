@@ -13,19 +13,10 @@ export function useThrvexProviders() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetch = async () => {
-      try {
-        const { data, error } = await supabase.functions.invoke("thrvex-games", {
-          body: null,
-          method: "GET",
-        });
-        // Edge function GET not supported via invoke, use fetch directly
-      } catch {}
-      
-      // Use direct fetch since invoke doesn't support GET query params well
+    const load = async () => {
       try {
         const projId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-        const resp = await fetch(
+        const resp = await globalThis.fetch(
           `https://${projId}.supabase.co/functions/v1/thrvex-games?action=providers`
         );
         const json = await resp.json();
@@ -36,7 +27,7 @@ export function useThrvexProviders() {
         setLoading(false);
       }
     };
-    fetch();
+    load();
   }, []);
 
   return { providers, loading };
