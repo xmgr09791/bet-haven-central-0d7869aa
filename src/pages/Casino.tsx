@@ -295,10 +295,9 @@ const Casino = () => {
   );
 };
 
-// Individual game card component with real CDN images
+// Individual game card component with real THRVEX images
 function GameCard({ game, onLaunch }: { game: ThrvexGame; onLaunch: (g: ThrvexGame) => void }) {
   const [imgError, setImgError] = useState(false);
-  const imgUrl = `${GAME_IMG_CDN}/${game.id}.png`;
 
   return (
     <button
@@ -306,9 +305,9 @@ function GameCard({ game, onLaunch }: { game: ThrvexGame; onLaunch: (g: ThrvexGa
       className="group relative overflow-hidden rounded-lg border border-border bg-card transition-all hover:border-primary/40 hover:shadow-md hover:scale-[1.03]"
     >
       <div className="aspect-[4/3] relative overflow-hidden">
-        {!imgError ? (
+        {game.image && !imgError ? (
           <img
-            src={imgUrl}
+            src={game.image}
             alt={game.game_name}
             className="h-full w-full object-cover"
             loading="lazy"
