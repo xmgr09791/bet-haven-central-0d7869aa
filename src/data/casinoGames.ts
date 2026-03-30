@@ -36,7 +36,8 @@ export const categories = [
   { id: "virtual", label: "Virtual", icon: "🖥️" },
 ];
 
-// BetAPI CDN base for game images
+// THRVEX CDN for game images
+const THRVEX_MAC88 = "https://thrvex.site/providers/MAC88";
 const CDN = "https://ossimg.91admin123admin.com/91club/gamelogo/TB_Chess";
 const BETAPI_IMG = "https://betapi.space/public/images/x";
 
