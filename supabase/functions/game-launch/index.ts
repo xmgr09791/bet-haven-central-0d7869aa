@@ -70,30 +70,8 @@ Deno.serve(async (req: Request) => {
 
     const launchUrl = `${serverUrl}?${params.toString()}`;
 
-    // Validate: fetch the URL server-side and check for errors
-    try {
-      const testResp = await fetch(launchUrl, { redirect: "follow" });
-      const body = await testResp.text();
-      
-      const errorPatterns = ["GAME NOT FOUND", "game not found", "Game Not Found", "invalid game", "Invalid Game"];
-      const isGameError = errorPatterns.some(p => body.includes(p));
-
-      if (isGameError || testResp.status === 404) {
-        // Auto-block this game
-        await supabase.from("blocked_games").upsert({
-          game_uid: gameid,
-          reason: "GAME NOT FOUND",
-        }, { onConflict: "game_uid" }).select();
-
-        return new Response(
-          JSON.stringify({ error: "This game is not available." }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-    } catch {
-      // If validation fetch fails, still return the URL (don't block)
-    }
-
+    // Return the launch URL directly — let the client handle any game errors
+    // The previous server-side validation was causing false positives
     return new Response(
       JSON.stringify({ url: launchUrl }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
