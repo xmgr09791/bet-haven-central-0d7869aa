@@ -5,6 +5,7 @@ export interface ThrvexGame {
   game_uid: string;
   provider_name: string;
   game_name: string;
+  image?: string | null;
 }
 
 export function useThrvexProviders() {

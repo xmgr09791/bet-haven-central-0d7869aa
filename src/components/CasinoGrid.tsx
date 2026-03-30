@@ -6,7 +6,6 @@ import { Loader2 } from "lucide-react";
 import type { ThrvexGame } from "@/hooks/useThrvexGames";
 import { getGameGradient } from "@/lib/gameIcons";
 
-const GAME_IMG_CDN = "https://betapi.space/public/images/x";
 const FEATURED_PROVIDERS = ["Spribe", "JILIGaming", "PGSoft", "CQ9"];
 
 export function CasinoGrid() {
@@ -73,16 +72,15 @@ export function CasinoGrid() {
 
 function GameThumbnail({ game, onLaunch }: { game: ThrvexGame; onLaunch: (g: ThrvexGame) => void }) {
   const [imgError, setImgError] = useState(false);
-  const imgUrl = `${GAME_IMG_CDN}/${game.id}.png`;
 
   return (
     <button
       onClick={() => onLaunch(game)}
       className="group relative overflow-hidden aspect-[4/3] rounded-sm hover:scale-105 transition-transform"
     >
-      {!imgError ? (
+      {game.image && !imgError ? (
         <img
-          src={imgUrl}
+          src={game.image}
           alt={game.game_name}
           className="h-full w-full object-cover"
           loading="lazy"
