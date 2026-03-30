@@ -6,7 +6,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Search, Loader2, Gamepad2, Tv, Dice5, TrendingUp, Sparkles, Trophy, Zap, LayoutGrid } from "lucide-react";
 import { useThrvexProviders, type ThrvexGame } from "@/hooks/useThrvexGames";
-import { getGameEmoji, getGameGradient } from "@/lib/gameIcons";
+import { getGameGradient } from "@/lib/gameIcons";
+
+const GAME_IMG_CDN = "https://betapi.space/public/images/x";
 
 type Category = {
   id: string;
