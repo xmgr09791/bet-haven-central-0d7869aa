@@ -64,6 +64,7 @@ export default {
         navbar: "hsl(var(--navbar-bg))",
         ticker: "hsl(var(--ticker-bg))",
         "header-dark": "hsl(var(--header-dark))",
+        "sport-strip": "hsl(var(--sport-strip))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
