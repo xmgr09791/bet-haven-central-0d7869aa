@@ -83,16 +83,24 @@ export function CasinoGrid() {
         <button
           key={game.game_uid}
           onClick={() => handleGameLaunch(game)}
-          className="group relative overflow-hidden aspect-[4/3] bg-card hover:opacity-90 transition-opacity"
+          className="group relative overflow-hidden aspect-[4/3] rounded-sm hover:scale-105 transition-transform"
         >
-          <div className="h-full w-full flex items-center justify-center bg-muted/20">
-            <span className="text-xl">🎮</span>
+          <div
+            className="h-full w-full flex flex-col items-center justify-center"
+            style={{ background: getGameGradient(game.provider_name) }}
+          >
+            <span className="text-lg sm:text-xl font-black text-white/90 drop-shadow-md leading-none">
+              {getInitials(game.game_name)}
+            </span>
+            <span className="text-[6px] text-white/60 mt-0.5 font-medium tracking-wider uppercase">
+              {game.provider_name}
+            </span>
           </div>
-          <div className="absolute bottom-0 left-0 right-0 bg-background/80 px-1 py-0.5">
-            <p className="text-[8px] font-semibold text-foreground truncate">{game.game_name}</p>
+          <div className="absolute bottom-0 left-0 right-0 bg-black/70 px-1 py-0.5">
+            <p className="text-[7px] sm:text-[8px] font-semibold text-white truncate">{game.game_name}</p>
           </div>
-          <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/40 transition-colors flex items-center justify-center">
-            <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded bg-primary px-2 py-1 text-[9px] sm:text-[10px] font-bold text-primary-foreground">PLAY</span>
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+            <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded bg-primary px-2 py-1 text-[9px] sm:text-[10px] font-bold text-primary-foreground shadow-lg">PLAY</span>
           </div>
         </button>
       ))}
