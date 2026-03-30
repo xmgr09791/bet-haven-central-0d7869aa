@@ -2,13 +2,12 @@ import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type {} from "@/contexts/AuthContext";
 import { Loader2, X, Maximize2, Minimize2, RotateCcw, WifiOff } from "lucide-react";
 
 const GamePlayer = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { currentUser, isLoggedIn, loading: authLoading } = useAuth();
+  const { currentUser, authUser, isLoggedIn, loading: authLoading } = useAuth();
   const [gameUrl, setGameUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
