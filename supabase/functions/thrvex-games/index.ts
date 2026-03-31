@@ -189,17 +189,23 @@ async function getBlockedGameUids(): Promise<Set<string>> {
   }
 }
 
-// Name-based image maps removed - thrvex.site/providers/jili/ URLs return HTML not images
-// Images now come from game-data JSON (game_uid mapping) or storage fallback
+// Construct thrvex.site image URL from provider + game name
+function buildThrvexImageUrl(providerName: string, gameName: string): string {
+  const provSlug = providerName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  const gameSlug = gameName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  return `https://thrvex.site/providers/${provSlug}/${gameSlug}.png`;
+}
 
 async function enrichGamesWithImages(games: any[], providerName: string): Promise<any[]> {
   const imageMap = await fetchImageMap(providerName);
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   return games.map(g => {
     const thrvexImg = imageMap[g.game_uid] || null;
-    // Fallback: AI-generated thumbnail in storage
-    const storageImg = thrvexImg ? null : `${supabaseUrl}/storage/v1/object/public/game-thumbnails/${providerName}/${g.game_uid}.png`;
-    return { ...g, image: thrvexImg || storageImg };
+    // Fallback 1: Construct URL from provider+game name on thrvex.site
+    const constructedImg = thrvexImg ? null : buildThrvexImageUrl(providerName, g.game_name);
+    // Fallback 2: AI-generated thumbnail in storage
+    const storageImg = `${supabaseUrl}/storage/v1/object/public/game-thumbnails/${providerName}/${g.game_uid}.png`;
+    return { ...g, image: thrvexImg || constructedImg || storageImg };
   });
 }
 
