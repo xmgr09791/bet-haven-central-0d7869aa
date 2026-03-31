@@ -197,11 +197,9 @@ async function enrichGamesWithImages(games: any[], providerName: string): Promis
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   return games.map(g => {
     const thrvexImg = imageMap[g.game_uid] || null;
-    // Fallback 1: name-based map from thrvex.site/providers
-    const nameImg = thrvexImg ? null : getNameBasedImage(providerName, g.game_name);
-    // Fallback 2: AI-generated thumbnail in storage
-    const storageImg = (thrvexImg || nameImg) ? null : `${supabaseUrl}/storage/v1/object/public/game-thumbnails/${providerName}/${g.game_uid}.png`;
-    return { ...g, image: thrvexImg || nameImg || storageImg };
+    // Fallback: AI-generated thumbnail in storage
+    const storageImg = thrvexImg ? null : `${supabaseUrl}/storage/v1/object/public/game-thumbnails/${providerName}/${g.game_uid}.png`;
+    return { ...g, image: thrvexImg || storageImg };
   });
 }
 
