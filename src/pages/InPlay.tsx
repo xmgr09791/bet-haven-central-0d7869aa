@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { BottomNav } from "@/components/BottomNav";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLiveMatches, type LiveMatchRow } from "@/hooks/useLiveMatches";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 const sportFilters = [
   { id: "all", label: "All", icon: "🔥" },
