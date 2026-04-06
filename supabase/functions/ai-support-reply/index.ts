@@ -57,7 +57,7 @@ serve(async (req) => {
       .map((m: any) => `${m.sender_type}: ${m.message}`)
       .join("\n");
 
-    const systemPrompt = `You are a helpful, professional customer support assistant for Veltrix Dev, an online gaming and betting platform. 
+    const systemPrompt = `You are a helpful, professional customer support assistant for Anna Play 365, an online gaming and betting platform. 
 
 RULES:
 - Be concise, friendly, and helpful

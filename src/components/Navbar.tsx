@@ -5,7 +5,7 @@ import { useAuth, ROLE_LABELS } from "@/contexts/AuthContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import defaultLogo from "@/assets/logo-veltrix.png";
+import defaultLogo from "@/assets/logo-annaplay365.png";
 import { ApkInstallBanner } from "@/components/ApkInstallBanner";
 
 const ROLE_COLORS: Record<string, string> = {
@@ -25,7 +25,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { settings } = useSiteSettings();
-  const siteName = settings.site_name || "Veltrix Dev";
+  const siteName = settings.site_name || "Anna Play 365";
   const logoUrl = settings.site_logo_url || defaultLogo;
 
   const handleLogout = async () => {

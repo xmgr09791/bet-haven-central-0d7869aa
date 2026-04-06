@@ -20,7 +20,7 @@ const termsConditions = [
   { q: "Deposits & Withdrawals", a: "Deposits are processed instantly. Withdrawals are processed within 24 hours subject to verification. Minimum withdrawal is ₹500." },
   { q: "KYC Verification", a: "Users must complete KYC verification before first withdrawal. Required documents: Aadhar Card, PAN Card, and Bank Statement." },
   { q: "Liability", a: "The platform is not responsible for any losses incurred through betting. Users bet at their own risk and discretion." },
-  { q: "Modification of Terms", a: "Veltrix Dev reserves the right to modify these terms at any time. Continued use of the platform constitutes acceptance of updated terms." },
+  { q: "Modification of Terms", a: "Anna Play 365 reserves the right to modify these terms at any time. Continued use of the platform constitutes acceptance of updated terms." },
 ];
 
 const responsibleGambling = [

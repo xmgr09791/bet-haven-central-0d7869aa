@@ -3,7 +3,7 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 export function Footer() {
   const { settings } = useSiteSettings();
-  const siteName = settings.site_name || "Veltrix Dev";
+  const siteName = settings.site_name || "Anna Play 365";
 
   return (
     <footer className="hidden md:block border-t border-border/50 bg-navbar py-6">

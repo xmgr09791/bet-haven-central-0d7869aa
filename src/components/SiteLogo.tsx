@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import defaultLogo from "@/assets/logo-veltrix.png";
+import defaultLogo from "@/assets/logo-annaplay365.png";
 
 interface SiteLogoProps {
   size?: "sm" | "md" | "lg";
@@ -10,7 +10,7 @@ interface SiteLogoProps {
 
 export function SiteLogo({ size = "md", linkTo = "/", showName = true }: SiteLogoProps) {
   const { settings } = useSiteSettings();
-  const siteName = settings.site_name || "Veltrix Dev";
+  const siteName = settings.site_name || "Anna Play 365";
   const logoUrl = settings.site_logo_url || defaultLogo;
 
   const sizes = {
