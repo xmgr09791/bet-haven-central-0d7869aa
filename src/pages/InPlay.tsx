@@ -180,8 +180,10 @@ const InPlay = () => {
 function MatchCard({ match, selectedBet, onOddsClick }: {
   match: LiveMatchRow;
   selectedBet: { matchId: string; selection: string; type: "back" | "lay" } | null;
-  onOddsClick: (matchId: string, selection: string, type: "back" | "lay", odds: number) => void;
+  onOddsClick: (matchId: string, matchEvent: string, selection: string, type: "back" | "lay", odds: number) => void;
 }) {
+  const matchEvent = `${match.team1} vs ${match.team2}`;
+
   return (
     <div className="rounded-lg border border-border bg-card overflow-hidden transition-all hover:border-primary/20">
       <div className="flex items-center justify-between gap-2 bg-secondary/30 px-3 py-1.5 cursor-pointer">
