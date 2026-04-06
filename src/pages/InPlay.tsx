@@ -219,20 +219,20 @@ function MatchCard({ match, selectedBet, onOddsClick }: {
 
       <div className="px-3 py-2 space-y-1">
         <OddsRow label={match.team1} backOdds={match.team1_back} layOdds={match.team1_lay}
-          onBackClick={() => onOddsClick(match.id, match.team1, "back", match.team1_back)}
-          onLayClick={() => onOddsClick(match.id, match.team1, "lay", match.team1_lay)}
+          onBackClick={() => onOddsClick(match.id, matchEvent, match.team1, "back", match.team1_back)}
+          onLayClick={() => onOddsClick(match.id, matchEvent, match.team1, "lay", match.team1_lay)}
           isSelected={selectedBet?.matchId === match.id && selectedBet?.selection === match.team1}
           selectedType={selectedBet?.type} />
         {match.draw_back != null && match.draw_lay != null && (
           <OddsRow label="Draw" backOdds={match.draw_back} layOdds={match.draw_lay}
-            onBackClick={() => onOddsClick(match.id, "Draw", "back", match.draw_back!)}
-            onLayClick={() => onOddsClick(match.id, "Draw", "lay", match.draw_lay!)}
+            onBackClick={() => onOddsClick(match.id, matchEvent, "Draw", "back", match.draw_back!)}
+            onLayClick={() => onOddsClick(match.id, matchEvent, "Draw", "lay", match.draw_lay!)}
             isSelected={selectedBet?.matchId === match.id && selectedBet?.selection === "Draw"}
             selectedType={selectedBet?.type} />
         )}
         <OddsRow label={match.team2} backOdds={match.team2_back} layOdds={match.team2_lay}
-          onBackClick={() => onOddsClick(match.id, match.team2, "back", match.team2_back)}
-          onLayClick={() => onOddsClick(match.id, match.team2, "lay", match.team2_lay)}
+          onBackClick={() => onOddsClick(match.id, matchEvent, match.team2, "back", match.team2_back)}
+          onLayClick={() => onOddsClick(match.id, matchEvent, match.team2, "lay", match.team2_lay)}
           isSelected={selectedBet?.matchId === match.id && selectedBet?.selection === match.team2}
           selectedType={selectedBet?.type} />
       </div>
