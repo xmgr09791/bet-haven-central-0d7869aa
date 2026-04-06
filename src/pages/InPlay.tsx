@@ -166,8 +166,8 @@ const InPlay = () => {
               </span>
             </div>
           )}
-          <Button variant="default" className="w-full font-semibold" disabled={!stake || parseFloat(stake) <= 0}>
-            Place {selectedBet.type === "back" ? "Back" : "Lay"} Bet
+          <Button variant="default" className="w-full font-semibold" disabled={!stake || parseFloat(stake) <= 0 || placing} onClick={handlePlaceBet}>
+            {placing ? "Placing..." : `Place ${selectedBet.type === "back" ? "Back" : "Lay"} Bet`}
           </Button>
         </div>
       )}
