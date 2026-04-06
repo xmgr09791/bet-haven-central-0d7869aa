@@ -247,6 +247,87 @@ export type Database = {
           },
         ]
       }
+      live_matches: {
+        Row: {
+          created_at: string
+          draw_back: number | null
+          draw_lay: number | null
+          has_bm: boolean | null
+          has_fancy: boolean | null
+          has_tv: boolean | null
+          id: string
+          is_live: boolean
+          is_suspended: boolean | null
+          league: string
+          match_time: string | null
+          score1: string | null
+          score2: string | null
+          sort_order: number | null
+          sport: string
+          sport_icon: string
+          status: string | null
+          team1: string
+          team1_back: number
+          team1_lay: number
+          team2: string
+          team2_back: number
+          team2_lay: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          draw_back?: number | null
+          draw_lay?: number | null
+          has_bm?: boolean | null
+          has_fancy?: boolean | null
+          has_tv?: boolean | null
+          id?: string
+          is_live?: boolean
+          is_suspended?: boolean | null
+          league: string
+          match_time?: string | null
+          score1?: string | null
+          score2?: string | null
+          sort_order?: number | null
+          sport?: string
+          sport_icon?: string
+          status?: string | null
+          team1: string
+          team1_back?: number
+          team1_lay?: number
+          team2: string
+          team2_back?: number
+          team2_lay?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          draw_back?: number | null
+          draw_lay?: number | null
+          has_bm?: boolean | null
+          has_fancy?: boolean | null
+          has_tv?: boolean | null
+          id?: string
+          is_live?: boolean
+          is_suspended?: boolean | null
+          league?: string
+          match_time?: string | null
+          score1?: string | null
+          score2?: string | null
+          sort_order?: number | null
+          sport?: string
+          sport_icon?: string
+          status?: string | null
+          team1?: string
+          team1_back?: number
+          team1_lay?: number
+          team2?: string
+          team2_back?: number
+          team2_lay?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payment_accounts: {
         Row: {
           account_name: string
