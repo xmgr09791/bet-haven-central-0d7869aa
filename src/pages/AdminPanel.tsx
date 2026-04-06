@@ -38,6 +38,7 @@ const sidebarItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard 
   { id: "deposits", label: "Deposits", icon: ArrowDownCircle },
   { id: "withdrawals", label: "Withdrawals", icon: ArrowUpCircle },
   { id: "matches", label: "Matches", icon: Trophy },
+  { id: "settlement", label: "Settlement", icon: Trophy },
   { id: "payments", label: "Pay Accounts", icon: CreditCard },
   { id: "kyc", label: "KYC", icon: Shield },
   { id: "vip", label: "VIP & Referral", icon: Crown },
