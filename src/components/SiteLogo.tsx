@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import defaultLogo from "@/assets/logo-veltrix.png";
+import defaultLogo from "@/assets/logo-annaplay365.png";
 
 interface SiteLogoProps {
   size?: "sm" | "md" | "lg";
