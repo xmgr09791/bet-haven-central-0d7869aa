@@ -27,14 +27,7 @@ import { AdminMatchesTab } from "@/components/admin/AdminMatchesTab";
 type AdminTab = "dashboard" | "users" | "agents" | "roles" | "deposits" | "withdrawals" | "matches" | "payments" | "kyc" | "vip" | "support" | "popup" | "settings";
 
 // ============ MOCK DATA (only for tabs not yet on DB) ============
-const mockMatches = [
-  { id: "M-001", sport: "Cricket", team1: "India", team2: "Australia", league: "ICC T20 WC", status: "live", date: "2026-03-08", bets: 1240, volume: 850000 },
-  { id: "M-002", sport: "Cricket", team1: "MI", team2: "CSK", league: "IPL 2026", status: "upcoming", date: "2026-03-08", bets: 0, volume: 0 },
-  { id: "M-003", sport: "Football", team1: "Man Utd", team2: "Liverpool", league: "EPL", status: "live", date: "2026-03-08", bets: 890, volume: 520000 },
-  { id: "M-004", sport: "Tennis", team1: "Alcaraz", team2: "Sinner", league: "ATP Finals", status: "live", date: "2026-03-08", bets: 340, volume: 180000 },
-  { id: "M-005", sport: "Cricket", team1: "RR", team2: "DC", league: "IPL 2026", status: "upcoming", date: "2026-03-09", bets: 0, volume: 0 },
-  { id: "M-006", sport: "Football", team1: "Real Madrid", team2: "Barcelona", league: "La Liga", status: "completed", date: "2026-03-07", bets: 2100, volume: 1200000 },
-];
+
 
 const sidebarItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
