@@ -22,6 +22,7 @@ import { AdminSupportTab } from "@/components/admin/AdminSupportTab";
 import { AdminPopupSettings } from "@/components/admin/AdminPopupSettings";
 import { AdminKycTab } from "@/components/admin/AdminKycTab";
 import { AdminVipReferralTab } from "@/components/admin/AdminVipReferralTab";
+import { AdminMatchesTab } from "@/components/admin/AdminMatchesTab";
 // ============ TYPES ============
 type AdminTab = "dashboard" | "users" | "agents" | "roles" | "deposits" | "withdrawals" | "matches" | "payments" | "kyc" | "vip" | "support" | "popup" | "settings";
 
