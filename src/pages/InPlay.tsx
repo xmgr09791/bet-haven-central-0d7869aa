@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { BottomNav } from "@/components/BottomNav";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLiveMatches, type LiveMatchRow } from "@/hooks/useLiveMatches";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 const sportFilters = [
   { id: "all", label: "All", icon: "🔥" },
@@ -15,17 +18,21 @@ const sportFilters = [
 
 const InPlay = () => {
   const { matches, loading, refetch } = useLiveMatches();
+  const { currentUser, isLoggedIn, refreshProfile } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [activeSport, setActiveSport] = useState("all");
   const [selectedBet, setSelectedBet] = useState<{
-    matchId: string; selection: string; type: "back" | "lay"; odds: number;
+    matchId: string; matchEvent: string; selection: string; type: "back" | "lay"; odds: number;
   } | null>(null);
   const [stake, setStake] = useState("");
+  const [placing, setPlacing] = useState(false);
 
   const liveMatches = matches.filter(m => m.is_live);
   const filtered = activeSport === "all" ? liveMatches : liveMatches.filter(m => m.sport === activeSport);
 
-  const handleOddsClick = (matchId: string, selection: string, type: "back" | "lay", odds: number) => {
-    setSelectedBet({ matchId, selection, type, odds });
+  const handleOddsClick = (matchId: string, matchEvent: string, selection: string, type: "back" | "lay", odds: number) => {
+    setSelectedBet({ matchId, matchEvent, selection, type, odds });
     setStake("");
   };
 
@@ -40,6 +47,39 @@ const InPlay = () => {
       ? parseFloat((parseFloat(stake) * (selectedBet.odds - 1)).toFixed(2))
       : parseFloat(stake)
     : 0;
+
+  const handlePlaceBet = async () => {
+    if (!selectedBet || !stake || parseFloat(stake) <= 0) return;
+    if (!isLoggedIn || !currentUser) {
+      toast({ title: "Login Required", description: "Please login to place a bet", variant: "destructive" });
+      navigate("/login");
+      return;
+    }
+    setPlacing(true);
+    try {
+      const { data, error } = await supabase.rpc("place_bet", {
+        _match_id: selectedBet.matchId,
+        _match_event: selectedBet.matchEvent,
+        _selection: selectedBet.selection,
+        _bet_type: selectedBet.type,
+        _odds: selectedBet.odds,
+        _stake: parseFloat(stake),
+      });
+      const result = data as any;
+      if (error || !result?.success) {
+        toast({ title: "Bet Failed", description: result?.error || error?.message || "Something went wrong", variant: "destructive" });
+      } else {
+        toast({ title: "Bet Placed! ✅", description: `${selectedBet.type.toUpperCase()} ${selectedBet.selection} @ ${selectedBet.odds} — Stake ₹${stake}` });
+        setSelectedBet(null);
+        setStake("");
+        await refreshProfile();
+      }
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    } finally {
+      setPlacing(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -126,8 +166,8 @@ const InPlay = () => {
               </span>
             </div>
           )}
-          <Button variant="default" className="w-full font-semibold" disabled={!stake || parseFloat(stake) <= 0}>
-            Place {selectedBet.type === "back" ? "Back" : "Lay"} Bet
+          <Button variant="default" className="w-full font-semibold" disabled={!stake || parseFloat(stake) <= 0 || placing} onClick={handlePlaceBet}>
+            {placing ? "Placing..." : `Place ${selectedBet.type === "back" ? "Back" : "Lay"} Bet`}
           </Button>
         </div>
       )}
@@ -140,8 +180,10 @@ const InPlay = () => {
 function MatchCard({ match, selectedBet, onOddsClick }: {
   match: LiveMatchRow;
   selectedBet: { matchId: string; selection: string; type: "back" | "lay" } | null;
-  onOddsClick: (matchId: string, selection: string, type: "back" | "lay", odds: number) => void;
+  onOddsClick: (matchId: string, matchEvent: string, selection: string, type: "back" | "lay", odds: number) => void;
 }) {
+  const matchEvent = `${match.team1} vs ${match.team2}`;
+
   return (
     <div className="rounded-lg border border-border bg-card overflow-hidden transition-all hover:border-primary/20">
       <div className="flex items-center justify-between gap-2 bg-secondary/30 px-3 py-1.5 cursor-pointer">
@@ -177,20 +219,20 @@ function MatchCard({ match, selectedBet, onOddsClick }: {
 
       <div className="px-3 py-2 space-y-1">
         <OddsRow label={match.team1} backOdds={match.team1_back} layOdds={match.team1_lay}
-          onBackClick={() => onOddsClick(match.id, match.team1, "back", match.team1_back)}
-          onLayClick={() => onOddsClick(match.id, match.team1, "lay", match.team1_lay)}
+          onBackClick={() => onOddsClick(match.id, matchEvent, match.team1, "back", match.team1_back)}
+          onLayClick={() => onOddsClick(match.id, matchEvent, match.team1, "lay", match.team1_lay)}
           isSelected={selectedBet?.matchId === match.id && selectedBet?.selection === match.team1}
           selectedType={selectedBet?.type} />
         {match.draw_back != null && match.draw_lay != null && (
           <OddsRow label="Draw" backOdds={match.draw_back} layOdds={match.draw_lay}
-            onBackClick={() => onOddsClick(match.id, "Draw", "back", match.draw_back!)}
-            onLayClick={() => onOddsClick(match.id, "Draw", "lay", match.draw_lay!)}
+            onBackClick={() => onOddsClick(match.id, matchEvent, "Draw", "back", match.draw_back!)}
+            onLayClick={() => onOddsClick(match.id, matchEvent, "Draw", "lay", match.draw_lay!)}
             isSelected={selectedBet?.matchId === match.id && selectedBet?.selection === "Draw"}
             selectedType={selectedBet?.type} />
         )}
         <OddsRow label={match.team2} backOdds={match.team2_back} layOdds={match.team2_lay}
-          onBackClick={() => onOddsClick(match.id, match.team2, "back", match.team2_back)}
-          onLayClick={() => onOddsClick(match.id, match.team2, "lay", match.team2_lay)}
+          onBackClick={() => onOddsClick(match.id, matchEvent, match.team2, "back", match.team2_back)}
+          onLayClick={() => onOddsClick(match.id, matchEvent, match.team2, "lay", match.team2_lay)}
           isSelected={selectedBet?.matchId === match.id && selectedBet?.selection === match.team2}
           selectedType={selectedBet?.type} />
       </div>

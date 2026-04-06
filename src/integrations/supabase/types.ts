@@ -714,6 +714,17 @@ export type Database = {
       }
       is_admin: { Args: never; Returns: boolean }
       is_agent_or_above: { Args: never; Returns: boolean }
+      place_bet: {
+        Args: {
+          _bet_type: string
+          _match_event: string
+          _match_id: string
+          _odds: number
+          _selection: string
+          _stake: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role:
