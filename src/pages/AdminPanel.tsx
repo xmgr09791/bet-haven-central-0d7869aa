@@ -186,7 +186,7 @@ function DashboardTab() {
     { label: "Total Withdrawals", value: `₹${(totalWithdrawalsAmt / 100000).toFixed(1)}L`, icon: ArrowUpCircle, color: "text-live-red" },
     { label: "Pending Deposits", value: pendingDeps.toString(), icon: ArrowDownCircle, color: "text-highlight" },
     { label: "Pending Withdrawals", value: pendingWths.toString(), icon: ArrowUpCircle, color: "text-highlight" },
-    { label: "Live Matches", value: mockMatches.filter((m) => m.status === "live").length.toString(), icon: Trophy, color: "text-live-red" },
+    { label: "Live Matches", value: "—", icon: Trophy, color: "text-live-red" },
     { label: "Total Bets", value: "—", icon: TrendingUp, color: "text-primary" },
   ];
 
