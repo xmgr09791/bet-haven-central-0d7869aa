@@ -160,7 +160,7 @@ const AdminPanel = () => {
           {activeTab === "roles" && <RolesTab />}
           {activeTab === "deposits" && <DepositsTab />}
           {activeTab === "withdrawals" && <WithdrawalsTab />}
-          {activeTab === "matches" && <MatchesTab />}
+          {activeTab === "matches" && <AdminMatchesTab />}
           {activeTab === "payments" && <PaymentAccountsTab />}
           {activeTab === "kyc" && <AdminKycTab />}
           {activeTab === "vip" && <AdminVipReferralTab />}
