@@ -18,11 +18,15 @@ const sportFilters = [
 
 const InPlay = () => {
   const { matches, loading, refetch } = useLiveMatches();
+  const { user, refreshProfile } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [activeSport, setActiveSport] = useState("all");
   const [selectedBet, setSelectedBet] = useState<{
-    matchId: string; selection: string; type: "back" | "lay"; odds: number;
+    matchId: string; matchEvent: string; selection: string; type: "back" | "lay"; odds: number;
   } | null>(null);
   const [stake, setStake] = useState("");
+  const [placing, setPlacing] = useState(false);
 
   const liveMatches = matches.filter(m => m.is_live);
   const filtered = activeSport === "all" ? liveMatches : liveMatches.filter(m => m.sport === activeSport);
