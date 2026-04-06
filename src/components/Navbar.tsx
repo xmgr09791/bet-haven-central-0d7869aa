@@ -25,7 +25,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { settings } = useSiteSettings();
-  const siteName = settings.site_name || "Veltrix Dev";
+  const siteName = settings.site_name || "Anna Play 365";
   const logoUrl = settings.site_logo_url || defaultLogo;
 
   const handleLogout = async () => {

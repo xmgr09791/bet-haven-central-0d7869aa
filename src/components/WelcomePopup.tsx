@@ -44,7 +44,7 @@ export function WelcomePopup() {
 
   if (!visible) return null;
 
-  const title = settings.popup_title || "Welcome to Veltrix Dev";
+  const title = settings.popup_title || "Welcome to Anna Play 365";
   const subtitle = settings.popup_subtitle || "Fast, Secure, Smart Experience";
   const btnText = settings.popup_button_text || "Get Started Now";
   const btnLink = settings.popup_button_link || "/signup";
