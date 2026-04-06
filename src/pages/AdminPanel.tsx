@@ -9,7 +9,7 @@ import {
   Ban, Check, X, Edit, Eye, Wallet, TrendingUp, TrendingDown,
   Shield, ToggleLeft, ToggleRight, Save, Globe, MessageSquare,
   CreditCard, Image, Moon, UserCog, ExternalLink, UserPlus, Percent,
-  Volume2, GitBranch, Crown, UserCheck, UserX, ChevronDown, KeyRound,
+  Volume2, GitBranch, Crown, UserCheck, UserX, ChevronDown, KeyRound, Gavel,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,9 @@ import { AdminPopupSettings } from "@/components/admin/AdminPopupSettings";
 import { AdminKycTab } from "@/components/admin/AdminKycTab";
 import { AdminVipReferralTab } from "@/components/admin/AdminVipReferralTab";
 import { AdminMatchesTab } from "@/components/admin/AdminMatchesTab";
+import { AdminSettlementTab } from "@/components/admin/AdminSettlementTab";
 // ============ TYPES ============
-type AdminTab = "dashboard" | "users" | "agents" | "roles" | "deposits" | "withdrawals" | "matches" | "payments" | "kyc" | "vip" | "support" | "popup" | "settings";
+type AdminTab = "dashboard" | "users" | "agents" | "roles" | "deposits" | "withdrawals" | "matches" | "settlement" | "payments" | "kyc" | "vip" | "support" | "popup" | "settings";
 
 // ============ MOCK DATA (only for tabs not yet on DB) ============
 
@@ -37,6 +38,7 @@ const sidebarItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard 
   { id: "deposits", label: "Deposits", icon: ArrowDownCircle },
   { id: "withdrawals", label: "Withdrawals", icon: ArrowUpCircle },
   { id: "matches", label: "Matches", icon: Trophy },
+  { id: "settlement", label: "Settlement", icon: Gavel },
   { id: "payments", label: "Pay Accounts", icon: CreditCard },
   { id: "kyc", label: "KYC", icon: Shield },
   { id: "vip", label: "VIP & Referral", icon: Crown },
@@ -154,6 +156,7 @@ const AdminPanel = () => {
           {activeTab === "deposits" && <DepositsTab />}
           {activeTab === "withdrawals" && <WithdrawalsTab />}
           {activeTab === "matches" && <AdminMatchesTab />}
+          {activeTab === "settlement" && <AdminSettlementTab />}
           {activeTab === "payments" && <PaymentAccountsTab />}
           {activeTab === "kyc" && <AdminKycTab />}
           {activeTab === "vip" && <AdminVipReferralTab />}

@@ -259,6 +259,7 @@ export type Database = {
           is_live: boolean
           is_suspended: boolean | null
           league: string
+          match_result: string | null
           match_time: string | null
           score1: string | null
           score2: string | null
@@ -285,6 +286,7 @@ export type Database = {
           is_live?: boolean
           is_suspended?: boolean | null
           league: string
+          match_result?: string | null
           match_time?: string | null
           score1?: string | null
           score2?: string | null
@@ -311,6 +313,7 @@ export type Database = {
           is_live?: boolean
           is_suspended?: boolean | null
           league?: string
+          match_result?: string | null
           match_time?: string | null
           score1?: string | null
           score2?: string | null
@@ -723,6 +726,10 @@ export type Database = {
           _selection: string
           _stake: number
         }
+        Returns: Json
+      }
+      settle_match: {
+        Args: { _match_id: string; _winning_selection: string }
         Returns: Json
       }
     }
