@@ -1302,74 +1302,8 @@ function WithdrawalsTab() {
   );
 }
 
-// ============ MATCHES TAB ============
-function MatchesTab() {
-  const [filter, setFilter] = useState("all");
-  const filtered = filter === "all" ? mockMatches : mockMatches.filter((m) => m.status === filter);
+// MatchesTab moved to src/components/admin/AdminMatchesTab.tsx
 
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex gap-1.5">
-          {["all", "live", "upcoming", "completed"].map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`rounded-md px-3 py-1.5 text-[11px] font-semibold capitalize transition-colors ${
-                filter === f ? "bg-primary text-primary-foreground" : "bg-surface text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-        <Button size="sm" className="text-xs h-8">+ Add Match</Button>
-      </div>
-
-      <div className="rounded-lg border border-border bg-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border bg-surface">
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground">ID</th>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Match</th>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground hidden sm:table-cell">Sport</th>
-                <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Status</th>
-                <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Bets</th>
-                <th className="px-3 py-2 text-right font-semibold text-muted-foreground hidden sm:table-cell">Volume</th>
-                <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.map((m) => (
-                <tr key={m.id} className="hover:bg-surface/50 transition-colors">
-                  <td className="px-3 py-2 font-mono text-muted-foreground">{m.id}</td>
-                  <td className="px-3 py-2">
-                    <p className="font-medium text-foreground">{m.team1} vs {m.team2}</p>
-                    <p className="text-[10px] text-muted-foreground">{m.league} • {m.date}</p>
-                  </td>
-                  <td className="px-3 py-2 text-muted-foreground hidden sm:table-cell">{m.sport}</td>
-                  <td className="px-3 py-2 text-center"><MatchStatusBadge status={m.status} /></td>
-                  <td className="px-3 py-2 text-right font-medium text-foreground">{m.bets.toLocaleString()}</td>
-                  <td className="px-3 py-2 text-right text-muted-foreground hidden sm:table-cell">₹{m.volume.toLocaleString()}</td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center justify-center gap-1">
-                      <button className="rounded p-1 text-muted-foreground hover:bg-surface hover:text-foreground" title="Edit"><Edit className="h-3.5 w-3.5" /></button>
-                      <button className="rounded p-1 text-muted-foreground hover:bg-surface hover:text-foreground" title="View Bets"><Eye className="h-3.5 w-3.5" /></button>
-                      {m.status === "live" && (
-                        <button className="rounded p-1 text-muted-foreground hover:bg-surface hover:text-live-red" title="Suspend"><Ban className="h-3.5 w-3.5" /></button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // Settings tab moved to src/components/admin/AdminSettingsTab.tsx
 
