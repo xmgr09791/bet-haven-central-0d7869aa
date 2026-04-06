@@ -23,8 +23,9 @@ import { AdminPopupSettings } from "@/components/admin/AdminPopupSettings";
 import { AdminKycTab } from "@/components/admin/AdminKycTab";
 import { AdminVipReferralTab } from "@/components/admin/AdminVipReferralTab";
 import { AdminMatchesTab } from "@/components/admin/AdminMatchesTab";
+import { AdminSettlementTab } from "@/components/admin/AdminSettlementTab";
 // ============ TYPES ============
-type AdminTab = "dashboard" | "users" | "agents" | "roles" | "deposits" | "withdrawals" | "matches" | "payments" | "kyc" | "vip" | "support" | "popup" | "settings";
+type AdminTab = "dashboard" | "users" | "agents" | "roles" | "deposits" | "withdrawals" | "matches" | "settlement" | "payments" | "kyc" | "vip" | "support" | "popup" | "settings";
 
 // ============ MOCK DATA (only for tabs not yet on DB) ============
 
