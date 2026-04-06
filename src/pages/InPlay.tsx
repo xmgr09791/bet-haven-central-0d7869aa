@@ -48,6 +48,39 @@ const InPlay = () => {
       : parseFloat(stake)
     : 0;
 
+  const handlePlaceBet = async () => {
+    if (!selectedBet || !stake || parseFloat(stake) <= 0) return;
+    if (!isLoggedIn || !currentUser) {
+      toast({ title: "Login Required", description: "Please login to place a bet", variant: "destructive" });
+      navigate("/login");
+      return;
+    }
+    setPlacing(true);
+    try {
+      const { data, error } = await supabase.rpc("place_bet", {
+        _match_id: selectedBet.matchId,
+        _match_event: selectedBet.matchEvent,
+        _selection: selectedBet.selection,
+        _bet_type: selectedBet.type,
+        _odds: selectedBet.odds,
+        _stake: parseFloat(stake),
+      });
+      const result = data as any;
+      if (error || !result?.success) {
+        toast({ title: "Bet Failed", description: result?.error || error?.message || "Something went wrong", variant: "destructive" });
+      } else {
+        toast({ title: "Bet Placed! ✅", description: `${selectedBet.type.toUpperCase()} ${selectedBet.selection} @ ${selectedBet.odds} — Stake ₹${stake}` });
+        setSelectedBet(null);
+        setStake("");
+        await refreshProfile();
+      }
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    } finally {
+      setPlacing(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
