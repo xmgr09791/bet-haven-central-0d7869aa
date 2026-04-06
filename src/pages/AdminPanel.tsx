@@ -22,18 +22,12 @@ import { AdminSupportTab } from "@/components/admin/AdminSupportTab";
 import { AdminPopupSettings } from "@/components/admin/AdminPopupSettings";
 import { AdminKycTab } from "@/components/admin/AdminKycTab";
 import { AdminVipReferralTab } from "@/components/admin/AdminVipReferralTab";
+import { AdminMatchesTab } from "@/components/admin/AdminMatchesTab";
 // ============ TYPES ============
 type AdminTab = "dashboard" | "users" | "agents" | "roles" | "deposits" | "withdrawals" | "matches" | "payments" | "kyc" | "vip" | "support" | "popup" | "settings";
 
 // ============ MOCK DATA (only for tabs not yet on DB) ============
-const mockMatches = [
-  { id: "M-001", sport: "Cricket", team1: "India", team2: "Australia", league: "ICC T20 WC", status: "live", date: "2026-03-08", bets: 1240, volume: 850000 },
-  { id: "M-002", sport: "Cricket", team1: "MI", team2: "CSK", league: "IPL 2026", status: "upcoming", date: "2026-03-08", bets: 0, volume: 0 },
-  { id: "M-003", sport: "Football", team1: "Man Utd", team2: "Liverpool", league: "EPL", status: "live", date: "2026-03-08", bets: 890, volume: 520000 },
-  { id: "M-004", sport: "Tennis", team1: "Alcaraz", team2: "Sinner", league: "ATP Finals", status: "live", date: "2026-03-08", bets: 340, volume: 180000 },
-  { id: "M-005", sport: "Cricket", team1: "RR", team2: "DC", league: "IPL 2026", status: "upcoming", date: "2026-03-09", bets: 0, volume: 0 },
-  { id: "M-006", sport: "Football", team1: "Real Madrid", team2: "Barcelona", league: "La Liga", status: "completed", date: "2026-03-07", bets: 2100, volume: 1200000 },
-];
+
 
 const sidebarItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -159,7 +153,7 @@ const AdminPanel = () => {
           {activeTab === "roles" && <RolesTab />}
           {activeTab === "deposits" && <DepositsTab />}
           {activeTab === "withdrawals" && <WithdrawalsTab />}
-          {activeTab === "matches" && <MatchesTab />}
+          {activeTab === "matches" && <AdminMatchesTab />}
           {activeTab === "payments" && <PaymentAccountsTab />}
           {activeTab === "kyc" && <AdminKycTab />}
           {activeTab === "vip" && <AdminVipReferralTab />}
@@ -192,7 +186,7 @@ function DashboardTab() {
     { label: "Total Withdrawals", value: `₹${(totalWithdrawalsAmt / 100000).toFixed(1)}L`, icon: ArrowUpCircle, color: "text-live-red" },
     { label: "Pending Deposits", value: pendingDeps.toString(), icon: ArrowDownCircle, color: "text-highlight" },
     { label: "Pending Withdrawals", value: pendingWths.toString(), icon: ArrowUpCircle, color: "text-highlight" },
-    { label: "Live Matches", value: mockMatches.filter((m) => m.status === "live").length.toString(), icon: Trophy, color: "text-live-red" },
+    { label: "Live Matches", value: "—", icon: Trophy, color: "text-live-red" },
     { label: "Total Bets", value: "—", icon: TrendingUp, color: "text-primary" },
   ];
 
@@ -1308,74 +1302,8 @@ function WithdrawalsTab() {
   );
 }
 
-// ============ MATCHES TAB ============
-function MatchesTab() {
-  const [filter, setFilter] = useState("all");
-  const filtered = filter === "all" ? mockMatches : mockMatches.filter((m) => m.status === filter);
+// MatchesTab moved to src/components/admin/AdminMatchesTab.tsx
 
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex gap-1.5">
-          {["all", "live", "upcoming", "completed"].map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`rounded-md px-3 py-1.5 text-[11px] font-semibold capitalize transition-colors ${
-                filter === f ? "bg-primary text-primary-foreground" : "bg-surface text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-        <Button size="sm" className="text-xs h-8">+ Add Match</Button>
-      </div>
-
-      <div className="rounded-lg border border-border bg-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border bg-surface">
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground">ID</th>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Match</th>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground hidden sm:table-cell">Sport</th>
-                <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Status</th>
-                <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Bets</th>
-                <th className="px-3 py-2 text-right font-semibold text-muted-foreground hidden sm:table-cell">Volume</th>
-                <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.map((m) => (
-                <tr key={m.id} className="hover:bg-surface/50 transition-colors">
-                  <td className="px-3 py-2 font-mono text-muted-foreground">{m.id}</td>
-                  <td className="px-3 py-2">
-                    <p className="font-medium text-foreground">{m.team1} vs {m.team2}</p>
-                    <p className="text-[10px] text-muted-foreground">{m.league} • {m.date}</p>
-                  </td>
-                  <td className="px-3 py-2 text-muted-foreground hidden sm:table-cell">{m.sport}</td>
-                  <td className="px-3 py-2 text-center"><MatchStatusBadge status={m.status} /></td>
-                  <td className="px-3 py-2 text-right font-medium text-foreground">{m.bets.toLocaleString()}</td>
-                  <td className="px-3 py-2 text-right text-muted-foreground hidden sm:table-cell">₹{m.volume.toLocaleString()}</td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center justify-center gap-1">
-                      <button className="rounded p-1 text-muted-foreground hover:bg-surface hover:text-foreground" title="Edit"><Edit className="h-3.5 w-3.5" /></button>
-                      <button className="rounded p-1 text-muted-foreground hover:bg-surface hover:text-foreground" title="View Bets"><Eye className="h-3.5 w-3.5" /></button>
-                      {m.status === "live" && (
-                        <button className="rounded p-1 text-muted-foreground hover:bg-surface hover:text-live-red" title="Suspend"><Ban className="h-3.5 w-3.5" /></button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // Settings tab moved to src/components/admin/AdminSettingsTab.tsx
 
