@@ -4,6 +4,7 @@ import {
   LogOut, ChevronLeft, ChevronRight, Search, Bell, Shield,
   Eye, Edit, Ban, Wallet, TrendingUp, TrendingDown,
   UserPlus, ChevronDown, ChevronUp, Minus, Handshake, Check, X, Clock,
+  CheckCircle, XCircle, RefreshCw,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfiles, useSettlements, useCommissions, ProfileWithRole } from "@/hooks/useSupabaseData";
+import { supabase } from "@/integrations/supabase/client";
 
 // ============ TYPES ============
 type AgentTab = "dashboard" | "downline" | "commission" | "settlement" | "hierarchy" | "reports";
@@ -36,6 +38,15 @@ const ROLE_LABELS: Record<string, string> = {
   user: "User",
 };
 
+const CHILD_ROLES: Record<string, string[]> = {
+  admin: ["super_stockist", "stockist", "master", "agent", "sub_agent", "user"],
+  super_stockist: ["stockist", "master", "agent", "sub_agent", "user"],
+  stockist: ["master", "agent", "sub_agent", "user"],
+  master: ["agent", "sub_agent", "user"],
+  agent: ["sub_agent", "user"],
+  sub_agent: ["user"],
+};
+
 const sidebarItems: { id: AgentTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "downline", label: "Downline", icon: Users },
@@ -45,25 +56,18 @@ const sidebarItems: { id: AgentTab; label: string; icon: typeof LayoutDashboard 
   { id: "reports", label: "Reports", icon: FileBarChart },
 ];
 
-// Helper: get all downline recursively
 function getDownlineProfiles(profileId: string, profiles: ProfileWithRole[]): ProfileWithRole[] {
   const direct = profiles.filter((p) => p.parent_id === profileId);
   return direct.reduce<ProfileWithRole[]>((acc, p) => [...acc, p, ...getDownlineProfiles(p.id, profiles)], []);
 }
 
-// Build hierarchy tree
 function buildTree(profileId: string, profiles: ProfileWithRole[]): HierarchyNode {
   const p = profiles.find((pr) => pr.id === profileId);
   if (!p) return { id: "", displayId: "", name: "Unknown", role: "user", share: 0, balance: 0, status: "active", children: [] };
   const children = profiles.filter((pr) => pr.parent_id === profileId);
   return {
-    id: p.id,
-    displayId: p.display_id,
-    name: p.name,
-    role: p.role,
-    share: p.share || 0,
-    balance: p.balance || 0,
-    status: p.status || "active",
+    id: p.id, displayId: p.display_id, name: p.name, role: p.role,
+    share: p.share || 0, balance: p.balance || 0, status: p.status || "active",
     children: children.map((c) => buildTree(c.id, profiles)),
   };
 }
@@ -73,9 +77,8 @@ const AgentPanel = () => {
   const [activeTab, setActiveTab] = useState<AgentTab>("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const { currentUser } = useAuth();
-  const { profiles, loading: profilesLoading } = useProfiles();
+  const { profiles, loading: profilesLoading, fetchProfiles, updateProfileStatus, createProfile } = useProfiles();
 
-  // Find current agent's profile from DB
   const agentProfile = useMemo(() => {
     if (!currentUser) return null;
     return profiles.find((p) => p.id === currentUser.profileId || p.display_id === currentUser.id) || null;
@@ -101,36 +104,23 @@ const AgentPanel = () => {
               AGENT<span className="text-[hsl(var(--highlight))]"> PANEL</span>
             </span>
           )}
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            className="ml-auto text-muted-foreground hover:text-foreground hidden md:block"
-          >
+          <button onClick={() => setCollapsed(!collapsed)} className="ml-auto text-muted-foreground hover:text-foreground hidden md:block">
             {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
         </div>
-
         <nav className="flex-1 py-2 space-y-0.5 px-1.5">
           {sidebarItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
+            <button key={item.id} onClick={() => setActiveTab(item.id)}
               className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors ${
-                activeTab === item.id
-                  ? "bg-[hsl(var(--highlight))] text-accent-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-            >
+                activeTab === item.id ? "bg-[hsl(var(--highlight))] text-accent-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              }`}>
               <item.icon className="h-4 w-4 shrink-0" />
               {!collapsed && <span>{item.label}</span>}
             </button>
           ))}
         </nav>
-
         <div className="border-t border-border p-2">
-          <Link
-            to="/"
-            className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-          >
+          <Link to="/" className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors">
             <LogOut className="h-4 w-4 shrink-0" />
             {!collapsed && <span>Back to Site</span>}
           </Link>
@@ -163,7 +153,32 @@ const AgentPanel = () => {
           ) : (
             <>
               {activeTab === "dashboard" && <AgentDashboard agentProfile={agentProfile} downline={downline} agentProfileId={agentProfileId} />}
-              {activeTab === "downline" && <DownlineTab downline={downline} />}
+              {activeTab === "downline" && (
+                <DownlineTab
+                  downline={downline}
+                  agentProfile={agentProfile}
+                  onStatusChange={async (id, status) => { await updateProfileStatus(id, status); }}
+                  onBalanceAdjust={async (id, amount, type) => {
+                    const profile = profiles.find(p => p.id === id);
+                    if (!profile) return;
+                    const newBal = type === "credit" ? (profile.balance || 0) + amount : (profile.balance || 0) - amount;
+                    if (newBal < 0) { toast({ title: "Error", description: "Insufficient balance", variant: "destructive" }); return; }
+                    await supabase.from("profiles").update({ balance: newBal }).eq("id", id);
+                    await supabase.from("transactions").insert({
+                      profile_id: id, type: type === "credit" ? "deposit" : "withdrawal",
+                      description: `Agent ${type}: ₹${amount}`, credit: type === "credit" ? amount : 0,
+                      debit: type === "debit" ? amount : 0, balance: newBal,
+                    });
+                    await fetchProfiles();
+                    toast({ title: "Balance Updated", description: `₹${amount} ${type}ed. New balance: ₹${newBal}` });
+                  }}
+                  onCreateUser={async (data) => {
+                    const res = await createProfile(data);
+                    if (!res.error) toast({ title: "User Created", description: `${data.name} added as ${ROLE_LABELS[data.role]}` });
+                    else toast({ title: "Error", description: "Failed to create user", variant: "destructive" });
+                  }}
+                />
+              )}
               {activeTab === "commission" && <CommissionTab agentProfileId={agentProfileId} />}
               {activeTab === "settlement" && <SettlementTab agentProfileId={agentProfileId} downline={downline} />}
               {activeTab === "hierarchy" && <HierarchyTab agentProfile={agentProfile} profiles={profiles} />}
@@ -179,7 +194,6 @@ const AgentPanel = () => {
 // ============ AGENT DASHBOARD ============
 function AgentDashboard({ agentProfile, downline, agentProfileId }: { agentProfile: ProfileWithRole | null; downline: ProfileWithRole[]; agentProfileId?: string }) {
   const { commissions } = useCommissions(agentProfileId);
-  
   const totalComm = commissions.reduce((s, c) => s + c.amount, 0);
   const activeDownline = downline.filter((d) => d.status === "active").length;
 
@@ -205,14 +219,13 @@ function AgentDashboard({ agentProfile, downline, agentProfileId }: { agentProfi
           </div>
         ))}
       </div>
-
       <div className="grid md:grid-cols-2 gap-4">
         <div className="rounded-lg border border-border bg-card">
           <div className="border-b border-border px-3 py-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">Top Downline (by Balance)</h3>
           </div>
           <div className="divide-y divide-border">
-            {[...downline].sort((a, b) => (b.balance || 0) - (a.balance || 0)).slice(0, 4).map((u) => (
+            {[...downline].sort((a, b) => (b.balance || 0) - (a.balance || 0)).slice(0, 5).map((u) => (
               <div key={u.id} className="flex items-center justify-between px-3 py-2">
                 <div>
                   <p className="text-xs font-medium text-foreground">{u.name}</p>
@@ -221,6 +234,7 @@ function AgentDashboard({ agentProfile, downline, agentProfileId }: { agentProfi
                 <p className="text-xs font-bold text-foreground">₹{(u.balance || 0).toLocaleString()}</p>
               </div>
             ))}
+            {downline.length === 0 && <div className="px-3 py-4 text-center text-xs text-muted-foreground">No downline yet</div>}
           </div>
         </div>
         <div className="rounded-lg border border-border bg-card">
@@ -228,7 +242,7 @@ function AgentDashboard({ agentProfile, downline, agentProfileId }: { agentProfi
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">Recent Commission</h3>
           </div>
           <div className="divide-y divide-border">
-            {commissions.slice(0, 4).map((c) => (
+            {commissions.slice(0, 5).map((c) => (
               <div key={c.id} className="flex items-center justify-between px-3 py-2">
                 <div>
                   <p className="text-xs font-medium text-foreground">{c.fromName}</p>
@@ -237,9 +251,7 @@ function AgentDashboard({ agentProfile, downline, agentProfileId }: { agentProfi
                 <p className="text-xs font-bold text-[hsl(var(--live))]">+₹{c.amount.toLocaleString()}</p>
               </div>
             ))}
-            {commissions.length === 0 && (
-              <div className="px-3 py-4 text-center text-xs text-muted-foreground">No commissions yet</div>
-            )}
+            {commissions.length === 0 && <div className="px-3 py-4 text-center text-xs text-muted-foreground">No commissions yet</div>}
           </div>
         </div>
       </div>
@@ -248,10 +260,30 @@ function AgentDashboard({ agentProfile, downline, agentProfileId }: { agentProfi
 }
 
 // ============ DOWNLINE TAB ============
-function DownlineTab({ downline }: { downline: ProfileWithRole[] }) {
+interface DownlineTabProps {
+  downline: ProfileWithRole[];
+  agentProfile: ProfileWithRole | null;
+  onStatusChange: (id: string, status: string) => Promise<void>;
+  onBalanceAdjust: (id: string, amount: number, type: "credit" | "debit") => Promise<void>;
+  onCreateUser: (data: { name: string; phone: string; role: string; share: number; commission: number; parentId?: string }) => Promise<void>;
+}
+
+function DownlineTab({ downline, agentProfile, onStatusChange, onBalanceAdjust, onCreateUser }: DownlineTabProps) {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
-  const roles = ["all", "stockist", "master", "agent", "sub_agent", "user"];
+  const [viewUser, setViewUser] = useState<ProfileWithRole | null>(null);
+  const [editUser, setEditUser] = useState<ProfileWithRole | null>(null);
+  const [walletUser, setWalletUser] = useState<ProfileWithRole | null>(null);
+  const [walletAmount, setWalletAmount] = useState("");
+  const [walletType, setWalletType] = useState<"credit" | "debit">("credit");
+  const [showCreate, setShowCreate] = useState(false);
+  const [newUser, setNewUser] = useState({ name: "", phone: "", role: "user", share: 0, commission: 0 });
+  const [editShare, setEditShare] = useState(0);
+  const [editComm, setEditComm] = useState(0);
+  const [processing, setProcessing] = useState(false);
+
+  const roles = ["all", "super_stockist", "stockist", "master", "agent", "sub_agent", "user"];
+  const allowedChildRoles = agentProfile ? CHILD_ROLES[agentProfile.role] || [] : [];
 
   const filtered = downline.filter((u) => {
     const matchSearch = u.name.toLowerCase().includes(search.toLowerCase()) || u.display_id.toLowerCase().includes(search.toLowerCase());
@@ -259,32 +291,58 @@ function DownlineTab({ downline }: { downline: ProfileWithRole[] }) {
     return matchSearch && matchRole;
   });
 
+  const handleWalletSubmit = async () => {
+    if (!walletUser || !walletAmount) return;
+    const amt = parseFloat(walletAmount);
+    if (isNaN(amt) || amt <= 0) { toast({ title: "Error", description: "Enter a valid amount", variant: "destructive" }); return; }
+    setProcessing(true);
+    await onBalanceAdjust(walletUser.id, amt, walletType);
+    setProcessing(false);
+    setWalletUser(null);
+    setWalletAmount("");
+  };
+
+  const handleEditSave = async () => {
+    if (!editUser) return;
+    setProcessing(true);
+    await supabase.from("profiles").update({ share: editShare, commission: editComm }).eq("id", editUser.id);
+    toast({ title: "Updated", description: `${editUser.name} updated successfully` });
+    setProcessing(false);
+    setEditUser(null);
+  };
+
+  const handleCreateSubmit = async () => {
+    if (!newUser.name || !newUser.phone) { toast({ title: "Error", description: "Name and phone required", variant: "destructive" }); return; }
+    setProcessing(true);
+    await onCreateUser({ ...newUser, parentId: agentProfile?.id });
+    setProcessing(false);
+    setShowCreate(false);
+    setNewUser({ name: "", phone: "", role: "user", share: 0, commission: 0 });
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 max-w-xs">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search downline..."
-            className="w-full h-8 rounded-md border border-border bg-background pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-          />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search downline..."
+            className="w-full h-8 rounded-md border border-border bg-background pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
         </div>
-        <div className="flex gap-1">
+        <div className="flex gap-1 flex-wrap">
           {roles.map((r) => (
-            <button
-              key={r}
-              onClick={() => setRoleFilter(r)}
-              className={`rounded-md px-2.5 py-1.5 text-[11px] font-semibold capitalize transition-colors ${
+            <button key={r} onClick={() => setRoleFilter(r)}
+              className={`rounded-md px-2 py-1.5 text-[10px] font-semibold capitalize transition-colors ${
                 roleFilter === r ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"
-              }`}
-            >
+              }`}>
               {r === "all" ? "All" : ROLE_LABELS[r] || r}
             </button>
           ))}
         </div>
+        {allowedChildRoles.length > 0 && (
+          <Button size="sm" className="text-xs h-8 gap-1 ml-auto" onClick={() => setShowCreate(true)}>
+            <UserPlus className="h-3.5 w-3.5" /> Add User
+          </Button>
+        )}
       </div>
 
       <div className="rounded-lg border border-border bg-card overflow-hidden">
@@ -314,10 +372,16 @@ function DownlineTab({ downline }: { downline: ProfileWithRole[] }) {
                   <td className="px-3 py-2 text-center"><StatusBadge status={u.status || "active"} /></td>
                   <td className="px-3 py-2">
                     <div className="flex items-center justify-center gap-1">
-                      <button className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground" title="View"><Eye className="h-3.5 w-3.5" /></button>
-                      <button className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground" title="Edit"><Edit className="h-3.5 w-3.5" /></button>
-                      <button className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-primary" title="Wallet"><Wallet className="h-3.5 w-3.5" /></button>
-                      <button className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-destructive" title="Block"><Ban className="h-3.5 w-3.5" /></button>
+                      <button onClick={() => setViewUser(u)} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground" title="View"><Eye className="h-3.5 w-3.5" /></button>
+                      <button onClick={() => { setEditUser(u); setEditShare(u.share || 0); setEditComm(u.commission || 0); }} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground" title="Edit"><Edit className="h-3.5 w-3.5" /></button>
+                      <button onClick={() => { setWalletUser(u); setWalletAmount(""); setWalletType("credit"); }} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-primary" title="Wallet"><Wallet className="h-3.5 w-3.5" /></button>
+                      <button onClick={async () => {
+                        const newStatus = u.status === "blocked" ? "active" : "blocked";
+                        await onStatusChange(u.id, newStatus);
+                        toast({ title: newStatus === "blocked" ? "User Blocked" : "User Unblocked", description: `${u.name} is now ${newStatus}` });
+                      }} className={`rounded p-1 hover:bg-secondary ${u.status === "blocked" ? "text-[hsl(var(--live))] hover:text-[hsl(var(--live))]" : "text-muted-foreground hover:text-destructive"}`} title={u.status === "blocked" ? "Unblock" : "Block"}>
+                        {u.status === "blocked" ? <CheckCircle className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -329,6 +393,158 @@ function DownlineTab({ downline }: { downline: ProfileWithRole[] }) {
           </table>
         </div>
       </div>
+
+      {/* View User Modal */}
+      <Dialog open={!!viewUser} onOpenChange={() => setViewUser(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader><DialogTitle className="font-display text-base">User Details</DialogTitle></DialogHeader>
+          {viewUser && (
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <span className="text-lg font-bold text-primary">{viewUser.name[0]}</span>
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-foreground">{viewUser.name}</p>
+                  <p className="text-[10px] text-muted-foreground font-mono">{viewUser.display_id}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {[
+                  ["Role", ROLE_LABELS[viewUser.role] || viewUser.role],
+                  ["Phone", viewUser.phone || "—"],
+                  ["Balance", `₹${(viewUser.balance || 0).toLocaleString()}`],
+                  ["Share", `${viewUser.share || 0}%`],
+                  ["Commission", `${viewUser.commission || 0}%`],
+                  ["Status", viewUser.status || "active"],
+                  ["KYC", viewUser.kyc || "pending"],
+                  ["Joined", viewUser.created_at ? new Date(viewUser.created_at).toLocaleDateString() : "—"],
+                ].map(([label, val]) => (
+                  <div key={label} className="rounded-md bg-secondary p-2">
+                    <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{label}</p>
+                    <p className="font-semibold text-foreground mt-0.5">{val}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit User Modal */}
+      <Dialog open={!!editUser} onOpenChange={() => setEditUser(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader><DialogTitle className="font-display text-base">Edit {editUser?.name}</DialogTitle></DialogHeader>
+          {editUser && (
+            <div className="space-y-3 pt-2">
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Share %</label>
+                <input type="number" min="0" max="100" value={editShare} onChange={(e) => setEditShare(Number(e.target.value))}
+                  className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Commission %</label>
+                <input type="number" min="0" max="100" step="0.5" value={editComm} onChange={(e) => setEditComm(Number(e.target.value))}
+                  className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary" />
+              </div>
+              <div className="flex gap-2 pt-1">
+                <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => setEditUser(null)}>Cancel</Button>
+                <Button size="sm" className="flex-1 text-xs" onClick={handleEditSave} disabled={processing}>
+                  {processing ? "Saving..." : "Save Changes"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Wallet Adjust Modal */}
+      <Dialog open={!!walletUser} onOpenChange={() => setWalletUser(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader><DialogTitle className="font-display text-base">Wallet — {walletUser?.name}</DialogTitle></DialogHeader>
+          {walletUser && (
+            <div className="space-y-3 pt-2">
+              <div className="rounded-md bg-secondary p-3 text-center">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Current Balance</p>
+                <p className="font-display text-2xl font-bold text-foreground">₹{(walletUser.balance || 0).toLocaleString()}</p>
+              </div>
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Type</label>
+                <div className="mt-1 flex gap-2">
+                  {(["credit", "debit"] as const).map((t) => (
+                    <button key={t} onClick={() => setWalletType(t)}
+                      className={`flex-1 rounded-md py-2 text-xs font-bold uppercase transition-colors ${
+                        walletType === t
+                          ? t === "credit" ? "bg-[hsl(var(--live)/.15)] text-[hsl(var(--live))] border border-[hsl(var(--live)/.4)]"
+                            : "bg-[hsl(var(--live-red)/.15)] text-[hsl(var(--live-red))] border border-[hsl(var(--live-red)/.4)]"
+                          : "bg-secondary text-muted-foreground border border-border"
+                      }`}>
+                      {t === "credit" ? "↑ Credit" : "↓ Debit"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Amount (₹)</label>
+                <input type="number" min="1" value={walletAmount} onChange={(e) => setWalletAmount(e.target.value)} placeholder="Enter amount"
+                  className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
+              </div>
+              <div className="flex gap-2 pt-1">
+                <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => setWalletUser(null)}>Cancel</Button>
+                <Button size="sm" className="flex-1 text-xs" onClick={handleWalletSubmit} disabled={processing}>
+                  {processing ? "Processing..." : `${walletType === "credit" ? "Credit" : "Debit"} ₹${walletAmount || "0"}`}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Create User Modal */}
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader><DialogTitle className="font-display text-base">Create New User</DialogTitle></DialogHeader>
+          <div className="space-y-3 pt-2">
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Full Name *</label>
+              <input type="text" value={newUser.name} onChange={(e) => setNewUser({ ...newUser, name: e.target.value })} placeholder="Enter name"
+                className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
+            </div>
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Phone *</label>
+              <input type="tel" value={newUser.phone} onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })} placeholder="Enter phone"
+                className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
+            </div>
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Role *</label>
+              <select value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
+                className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary">
+                {allowedChildRoles.map((r) => (
+                  <option key={r} value={r}>{ROLE_LABELS[r] || r}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Share %</label>
+                <input type="number" min="0" max="100" value={newUser.share} onChange={(e) => setNewUser({ ...newUser, share: Number(e.target.value) })}
+                  className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Commission %</label>
+                <input type="number" min="0" max="100" step="0.5" value={newUser.commission} onChange={(e) => setNewUser({ ...newUser, commission: Number(e.target.value) })}
+                  className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary" />
+              </div>
+            </div>
+            <div className="flex gap-2 pt-1">
+              <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => setShowCreate(false)}>Cancel</Button>
+              <Button size="sm" className="flex-1 text-xs" onClick={handleCreateSubmit} disabled={processing}>
+                {processing ? "Creating..." : "Create User"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -337,7 +553,6 @@ function DownlineTab({ downline }: { downline: ProfileWithRole[] }) {
 function CommissionTab({ agentProfileId }: { agentProfileId?: string }) {
   const { commissions, loading } = useCommissions(agentProfileId);
   const [typeFilter, setTypeFilter] = useState("all");
-  
   const filtered = typeFilter === "all" ? commissions : commissions.filter((c) => c.type === typeFilter);
   const totalComm = filtered.reduce((s, c) => s + c.amount, 0);
   const totalTurnover = filtered.reduce((s, c) => s + c.turnover, 0);
@@ -362,21 +577,14 @@ function CommissionTab({ agentProfileId }: { agentProfileId?: string }) {
           </p>
         </div>
       </div>
-
       <div className="flex gap-1.5">
         {["all", "match", "casino"].map((f) => (
-          <button
-            key={f}
-            onClick={() => setTypeFilter(f)}
+          <button key={f} onClick={() => setTypeFilter(f)}
             className={`rounded-full px-3 py-1 text-xs font-semibold capitalize transition-colors ${
               typeFilter === f ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {f}
-          </button>
+            }`}>{f}</button>
         ))}
       </div>
-
       <div className="rounded-lg border border-border bg-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -460,7 +668,6 @@ function TreeNode({ node, level }: { node: HierarchyNode; level: number }) {
   const [expanded, setExpanded] = useState(level < 2);
   const hasChildren = node.children && node.children.length > 0;
   const roleLabel = ROLE_LABELS[node.role] || node.role;
-
   const roleColorMap: Record<string, string> = {
     "Super Stockist": "border-[hsl(var(--highlight))] bg-[hsl(var(--highlight)/.08)]",
     "Stockist": "border-primary bg-primary/5",
@@ -472,40 +679,23 @@ function TreeNode({ node, level }: { node: HierarchyNode; level: number }) {
 
   return (
     <div className={`${level > 0 ? "ml-4 md:ml-6 border-l border-border pl-3 md:pl-4" : ""}`}>
-      <div
-        className={`flex items-center gap-2 rounded-lg border-l-4 px-3 py-2 mb-1.5 transition-colors cursor-pointer hover:bg-secondary/50 ${
-          roleColorMap[roleLabel] || "border-border"
-        }`}
-        onClick={() => hasChildren && setExpanded(!expanded)}
-      >
-        {hasChildren && (
-          <span className="text-muted-foreground shrink-0">
-            {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-          </span>
-        )}
+      <div className={`flex items-center gap-2 rounded-lg border-l-4 px-3 py-2 mb-1.5 transition-colors cursor-pointer hover:bg-secondary/50 ${roleColorMap[roleLabel] || "border-border"}`}
+        onClick={() => hasChildren && setExpanded(!expanded)}>
+        {hasChildren && <span className="text-muted-foreground shrink-0">{expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}</span>}
         {!hasChildren && <Minus className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
-
         <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
           <span className="text-xs font-semibold text-foreground">{node.name}</span>
           <RoleBadge role={roleLabel} />
-          {node.share > 0 && (
-            <span className="text-[10px] text-muted-foreground">Share: {node.share}%</span>
-          )}
+          {node.share > 0 && <span className="text-[10px] text-muted-foreground">Share: {node.share}%</span>}
         </div>
-
         <div className="flex items-center gap-2 shrink-0">
-          {node.status === "blocked" && (
-            <span className="rounded bg-destructive/15 px-1.5 py-0.5 text-[9px] font-bold text-destructive">BLOCKED</span>
-          )}
+          {node.status === "blocked" && <span className="rounded bg-destructive/15 px-1.5 py-0.5 text-[9px] font-bold text-destructive">BLOCKED</span>}
           <span className="text-xs font-bold text-foreground">₹{(node.balance || 0).toLocaleString()}</span>
         </div>
       </div>
-
       {expanded && hasChildren && (
         <div className="mt-0.5">
-          {node.children.map((child) => (
-            <TreeNode key={child.id} node={child} level={level + 1} />
-          ))}
+          {node.children.map((child) => <TreeNode key={child.id} node={child} level={level + 1} />)}
         </div>
       )}
     </div>
@@ -522,25 +712,18 @@ function ReportsTab({ agentProfile, downline, agentProfileId }: { agentProfile: 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <div className="rounded-lg border border-border bg-card p-3">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Total Turnover</p>
-          <p className="mt-1 font-display text-xl font-bold text-foreground">₹{(totalTurnover / 100000).toFixed(1)}L</p>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-3">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Total Commission</p>
-          <p className="mt-1 font-display text-xl font-bold text-[hsl(var(--live))]">₹{totalComm.toLocaleString()}</p>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-3">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Downline Balance</p>
-          <p className="mt-1 font-display text-xl font-bold text-foreground">₹{totalBalance.toLocaleString()}</p>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-3">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Total Downline</p>
-          <p className="mt-1 font-display text-xl font-bold text-foreground">{downline.length}</p>
-        </div>
+        {[
+          { label: "Total Turnover", value: `₹${(totalTurnover / 100000).toFixed(1)}L`, color: "text-foreground" },
+          { label: "Total Commission", value: `₹${totalComm.toLocaleString()}`, color: "text-[hsl(var(--live))]" },
+          { label: "Downline Balance", value: `₹${totalBalance.toLocaleString()}`, color: "text-foreground" },
+          { label: "Total Downline", value: downline.length.toString(), color: "text-foreground" },
+        ].map((s) => (
+          <div key={s.label} className="rounded-lg border border-border bg-card p-3">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{s.label}</p>
+            <p className={`mt-1 font-display text-xl font-bold ${s.color}`}>{s.value}</p>
+          </div>
+        ))}
       </div>
-
-      {/* Downline Report */}
       <div className="rounded-lg border border-border bg-card overflow-hidden">
         <div className="border-b border-border px-3 py-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">Downline Report</h3>
@@ -584,22 +767,11 @@ function SettlementTab({ agentProfileId, downline }: { agentProfileId?: string; 
 
   const handleCreateSettlement = async () => {
     if (!newSettlement.agentId || !newSettlement.amount || !newSettlement.reason || !agentProfileId) {
-      toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" });
-      return;
+      toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" }); return;
     }
     const amt = parseFloat(newSettlement.amount);
-    if (isNaN(amt) || amt <= 0) {
-      toast({ title: "Error", description: "Enter a valid amount", variant: "destructive" });
-      return;
-    }
-    await createSettlement({
-      profile_id: agentProfileId,
-      agent_profile_id: newSettlement.agentId,
-      type: newSettlement.type,
-      amount: amt,
-      reason: newSettlement.reason,
-      note: newSettlement.note || undefined,
-    });
+    if (isNaN(amt) || amt <= 0) { toast({ title: "Error", description: "Enter a valid amount", variant: "destructive" }); return; }
+    await createSettlement({ profile_id: agentProfileId, agent_profile_id: newSettlement.agentId, type: newSettlement.type, amount: amt, reason: newSettlement.reason, note: newSettlement.note || undefined });
     const agent = downline.find((u) => u.id === newSettlement.agentId);
     toast({ title: "Settlement Created", description: `₹${amt.toLocaleString()} ${newSettlement.type} to ${agent?.name || "Agent"}` });
     setNewSettlement({ agentId: "", amount: "", type: "credit", reason: "", note: "" });
@@ -645,30 +817,19 @@ function SettlementTab({ agentProfileId, downline }: { agentProfileId?: string; 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 max-w-xs">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search settlements..."
-            className="w-full h-8 rounded-md border border-border bg-background pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-          />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search settlements..."
+            className="w-full h-8 rounded-md border border-border bg-background pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
         </div>
         <div className="flex gap-1">
           {(["all", "completed", "pending", "rejected"] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
+            <button key={f} onClick={() => setFilter(f)}
               className={`rounded-md px-2.5 py-1.5 text-[11px] font-semibold capitalize transition-colors ${
                 filter === f ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {f}
-            </button>
+              }`}>{f}</button>
           ))}
         </div>
         <Button size="sm" className="text-xs h-8 gap-1 ml-auto" onClick={() => setShowCreateModal(true)}>
-          <Handshake className="h-3.5 w-3.5" />
-          New Settlement
+          <Handshake className="h-3.5 w-3.5" /> New Settlement
         </Button>
       </div>
 
@@ -683,7 +844,6 @@ function SettlementTab({ agentProfileId, downline }: { agentProfileId?: string; 
                 <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Amount</th>
                 <th className="px-3 py-2 text-left font-semibold text-muted-foreground hidden md:table-cell">Reason</th>
                 <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Status</th>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground hidden lg:table-cell">Note</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -696,26 +856,21 @@ function SettlementTab({ agentProfileId, downline }: { agentProfileId?: string; 
                   </td>
                   <td className="px-3 py-2 text-center">
                     <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
-                      s.type === "credit"
-                        ? "bg-[hsl(var(--live)/.12)] text-[hsl(var(--live))]"
-                        : "bg-[hsl(var(--live-red)/.12)] text-[hsl(var(--live-red))]"
+                      s.type === "credit" ? "bg-[hsl(var(--live)/.12)] text-[hsl(var(--live))]" : "bg-[hsl(var(--live-red)/.12)] text-[hsl(var(--live-red))]"
                     }`}>
                       {s.type === "credit" ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
                       {s.type}
                     </span>
                   </td>
-                  <td className={`px-3 py-2 text-right font-bold ${
-                    s.type === "credit" ? "text-[hsl(var(--live))]" : "text-[hsl(var(--live-red))]"
-                  }`}>
+                  <td className={`px-3 py-2 text-right font-bold ${s.type === "credit" ? "text-[hsl(var(--live))]" : "text-[hsl(var(--live-red))]"}`}>
                     {s.type === "credit" ? "+" : "-"}₹{s.amount.toLocaleString()}
                   </td>
                   <td className="px-3 py-2 text-muted-foreground hidden md:table-cell">{s.reason}</td>
                   <td className="px-3 py-2 text-center"><SettlementStatusBadge status={s.status as any} /></td>
-                  <td className="px-3 py-2 text-[10px] text-muted-foreground hidden lg:table-cell">{s.note}</td>
                 </tr>
               ))}
               {filtered.length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-8 text-center text-muted-foreground text-xs">No settlements found</td></tr>
+                <tr><td colSpan={6} className="px-3 py-8 text-center text-muted-foreground text-xs">No settlements found</td></tr>
               )}
             </tbody>
           </table>
@@ -725,17 +880,12 @@ function SettlementTab({ agentProfileId, downline }: { agentProfileId?: string; 
       {/* Create Settlement Modal */}
       <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-display text-base">New Settlement</DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle className="font-display text-base">New Settlement</DialogTitle></DialogHeader>
           <div className="space-y-3 pt-2">
             <div>
               <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Agent *</label>
-              <select
-                value={newSettlement.agentId}
-                onChange={(e) => setNewSettlement({ ...newSettlement, agentId: e.target.value })}
-                className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
-              >
+              <select value={newSettlement.agentId} onChange={(e) => setNewSettlement({ ...newSettlement, agentId: e.target.value })}
+                className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary">
                 <option value="">Select Agent</option>
                 {downline.filter((d) => d.role !== "user").map((u) => (
                   <option key={u.id} value={u.id}>{u.name} ({ROLE_LABELS[u.role] || u.role})</option>
@@ -746,40 +896,25 @@ function SettlementTab({ agentProfileId, downline }: { agentProfileId?: string; 
               <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Type *</label>
               <div className="mt-1 flex gap-2">
                 {(["credit", "debit"] as const).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setNewSettlement({ ...newSettlement, type: t })}
+                  <button key={t} onClick={() => setNewSettlement({ ...newSettlement, type: t })}
                     className={`flex-1 rounded-md py-2 text-xs font-bold uppercase transition-colors ${
                       newSettlement.type === t
-                        ? t === "credit"
-                          ? "bg-[hsl(var(--live)/.15)] text-[hsl(var(--live))] border border-[hsl(var(--live)/.4)]"
+                        ? t === "credit" ? "bg-[hsl(var(--live)/.15)] text-[hsl(var(--live))] border border-[hsl(var(--live)/.4)]"
                           : "bg-[hsl(var(--live-red)/.15)] text-[hsl(var(--live-red))] border border-[hsl(var(--live-red)/.4)]"
                         : "bg-secondary text-muted-foreground border border-border"
-                    }`}
-                  >
-                    {t === "credit" ? "↑ Credit" : "↓ Debit"}
-                  </button>
+                    }`}>{t === "credit" ? "↑ Credit" : "↓ Debit"}</button>
                 ))}
               </div>
             </div>
             <div>
               <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Amount (₹) *</label>
-              <input
-                type="number"
-                min="1"
-                value={newSettlement.amount}
-                onChange={(e) => setNewSettlement({ ...newSettlement, amount: e.target.value })}
-                placeholder="Enter amount"
-                className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-              />
+              <input type="number" min="1" value={newSettlement.amount} onChange={(e) => setNewSettlement({ ...newSettlement, amount: e.target.value })} placeholder="Enter amount"
+                className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
             </div>
             <div>
               <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Reason *</label>
-              <select
-                value={newSettlement.reason}
-                onChange={(e) => setNewSettlement({ ...newSettlement, reason: e.target.value })}
-                className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
-              >
+              <select value={newSettlement.reason} onChange={(e) => setNewSettlement({ ...newSettlement, reason: e.target.value })}
+                className="mt-1 w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary">
                 <option value="">Select Reason</option>
                 <option value="Weekly P&L Settlement">Weekly P&L Settlement</option>
                 <option value="Commission Payout">Commission Payout</option>
@@ -791,21 +926,12 @@ function SettlementTab({ agentProfileId, downline }: { agentProfileId?: string; 
             </div>
             <div>
               <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Note (Optional)</label>
-              <textarea
-                value={newSettlement.note}
-                onChange={(e) => setNewSettlement({ ...newSettlement, note: e.target.value })}
-                placeholder="Add a note..."
-                rows={2}
-                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary resize-none"
-              />
+              <textarea value={newSettlement.note} onChange={(e) => setNewSettlement({ ...newSettlement, note: e.target.value })} placeholder="Add a note..." rows={2}
+                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary resize-none" />
             </div>
             <div className="flex gap-2 pt-1">
-              <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => setShowCreateModal(false)}>
-                Cancel
-              </Button>
-              <Button size="sm" className="flex-1 text-xs" onClick={handleCreateSettlement}>
-                Create Settlement
-              </Button>
+              <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => setShowCreateModal(false)}>Cancel</Button>
+              <Button size="sm" className="flex-1 text-xs" onClick={handleCreateSettlement}>Create Settlement</Button>
             </div>
           </div>
         </DialogContent>
@@ -824,8 +950,7 @@ function SettlementStatusBadge({ status }: { status: "completed" | "pending" | "
   const Icon = c.icon;
   return (
     <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${c.style}`}>
-      <Icon className="h-2.5 w-2.5" />
-      {status}
+      <Icon className="h-2.5 w-2.5" />{status}
     </span>
   );
 }
@@ -837,11 +962,7 @@ function StatusBadge({ status }: { status: string }) {
     blocked: "bg-destructive/12 text-destructive",
     pending: "bg-[hsl(var(--highlight)/.12)] text-[hsl(var(--highlight))]",
   };
-  return (
-    <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${styles[status] || "bg-secondary text-muted-foreground"}`}>
-      {status}
-    </span>
-  );
+  return <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${styles[status] || "bg-secondary text-muted-foreground"}`}>{status}</span>;
 }
 
 function RoleBadge({ role }: { role: string }) {
@@ -853,11 +974,7 @@ function RoleBadge({ role }: { role: string }) {
     "Sub-Agent": "bg-secondary text-muted-foreground",
     "User": "bg-secondary text-muted-foreground",
   };
-  return (
-    <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${styles[role] || "bg-secondary text-muted-foreground"}`}>
-      {role}
-    </span>
-  );
+  return <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${styles[role] || "bg-secondary text-muted-foreground"}`}>{role}</span>;
 }
 
 export default AgentPanel;
