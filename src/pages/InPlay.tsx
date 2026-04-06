@@ -18,7 +18,7 @@ const sportFilters = [
 
 const InPlay = () => {
   const { matches, loading, refetch } = useLiveMatches();
-  const { user, refreshProfile } = useAuth();
+  const { currentUser, isLoggedIn, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [activeSport, setActiveSport] = useState("all");
@@ -31,8 +31,8 @@ const InPlay = () => {
   const liveMatches = matches.filter(m => m.is_live);
   const filtered = activeSport === "all" ? liveMatches : liveMatches.filter(m => m.sport === activeSport);
 
-  const handleOddsClick = (matchId: string, selection: string, type: "back" | "lay", odds: number) => {
-    setSelectedBet({ matchId, selection, type, odds });
+  const handleOddsClick = (matchId: string, matchEvent: string, selection: string, type: "back" | "lay", odds: number) => {
+    setSelectedBet({ matchId, matchEvent, selection, type, odds });
     setStake("");
   };
 
