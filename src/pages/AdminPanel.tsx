@@ -9,7 +9,7 @@ import {
   Ban, Check, X, Edit, Eye, Wallet, TrendingUp, TrendingDown,
   Shield, ToggleLeft, ToggleRight, Save, Globe, MessageSquare,
   CreditCard, Image, Moon, UserCog, ExternalLink, UserPlus, Percent,
-  Volume2, GitBranch, Crown, UserCheck, UserX, ChevronDown, KeyRound,
+  Volume2, GitBranch, Crown, UserCheck, UserX, ChevronDown, KeyRound, Gavel,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
